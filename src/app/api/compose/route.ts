@@ -1,5 +1,6 @@
 import {
   convertToModelMessages,
+  isStepCount,
   createUIMessageStreamResponse,
   jsonSchema,
   streamText,
@@ -9,11 +10,12 @@ import {
 } from "ai"
 // Core entry: the React one is a "use client" module, so it can't be read on the server.
 import { agentTools } from "@ui-sdk/core/agent"
-import type { z } from "zod"
+import { z } from "zod"
 import { appToolDefs } from "@/lib/agent/tool-defs"
 import { catalog } from "@/lib/composition/catalog"
 import { improviseGuide } from "@/improvise/guide"
 import { improviseGuideReact } from "@/improvise/guide-react"
+import { docSections, readUiSdkDocs } from "@/improvise/ui-sdk-docs"
 import type { HouseholdContext } from "@/lib/agent/context"
 
 /**
@@ -46,7 +48,16 @@ const tools = {
 interface Options {
   improviser?: "ui-sdk" | "react"
   forceImprovise?: boolean
+  /** Experiment 006: let the model read UI SDK's own docs while improvising. */
+  uiSdkDocs?: boolean
 }
+
+// Runs on the server: the only tool with `execute`.
+const docsTool = tool({
+  description: `Read a section of UI SDK's documentation before writing a behaviour-heavy improvised component (keyboard navigation, lists, drag and drop, selection, typeahead). Sections: ${docSections.join(", ")}. Start with "All Behaviors" to find the right helper.`,
+  inputSchema: z.object({ section: z.enum(docSections) }),
+  execute: async ({ section }) => readUiSdkDocs(section),
+})
 
 function instructions(ctx: HouseholdContext, opts: Options) {
   return `You are the composer for "Home", a calm, modernist family display mounted on a wall in a shared living space. People speak to it in plain language. Your job is to reshape the screen around what they need, not to chat.
@@ -75,7 +86,7 @@ ${catalog.map((m) => `- ${m.module}: ${m.shows} Best in: ${m.bestIn}.${m.control
 - columns: 2–3 equal columns, no secondary. Good for morning routines and side-by-side comparisons.
 - frame: fullscreen photos.
 
-${opts.improviser === "react" ? improviseGuideReact : improviseGuide}${opts.forceImprovise ? "\n\nEVALUATION MODE: for this request you MUST improvise (do not use modules or blocks for the main component)." : ""}
+${opts.improviser === "react" ? improviseGuideReact : improviseGuide}${opts.uiSdkDocs && opts.improviser !== "react" ? "\n\nUI SDK has behaviours for focus and keys, selection, lists, typeahead and drag and drop. You haven't seen their APIs: call readUiSdkDocs for the relevant section before writing a component that needs them." : ""}${opts.forceImprovise ? "\n\nEVALUATION MODE: for this request you MUST improvise (do not use modules or blocks for the main component)." : ""}
 
 ## Household (live)
 ${JSON.stringify(ctx, null, 1)}`
@@ -94,13 +105,16 @@ export async function POST(req: Request) {
     context,
     improviser,
     forceImprovise,
+    uiSdkDocs,
   }: { messages: UIMessage[]; context: HouseholdContext } & Options = await req.json()
 
   const result = streamText({
     model: MODEL,
-    instructions: instructions(context, { improviser, forceImprovise }),
+    instructions: instructions(context, { improviser, forceImprovise, uiSdkDocs }),
     messages: await convertToModelMessages(messages),
-    tools,
+    tools: uiSdkDocs && improviser !== "react" ? { ...tools, readUiSdkDocs: docsTool } : tools,
+    // A docs read is a server step; let the model continue after it.
+    stopWhen: isStepCount(6),
   })
 
   return createUIMessageStreamResponse({

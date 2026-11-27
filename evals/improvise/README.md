@@ -21,6 +21,29 @@ runtime, even when blocks would do.
 | Time, model calls, tokens | Wall time of the turn, `/api/compose` requests, and the usage the route reports |
 | Code size | Characters of script the model wrote |
 
+## Keyboard (experiment 006)
+
+`keyboard.mjs` presses real keys inside the sandbox. It reports tab stops,
+unreachable controls, composite widgets that respond to arrows (by focus or
+`aria-activedescendant`), and whether some key changes what's on screen.
+Before trusting results, run the reference checks:
+
+```bash
+node evals/improvise/keyboard.check.mjs --url http://localhost:3000
+```
+
+When the probe changes, re-measure saved runs with no model calls:
+
+```bash
+node evals/improvise/reprobe.mjs results/<stamp>.json --url http://localhost:3000
+```
+
+## Arms
+
+`--arms ui-sdk,ui-sdk+docs,react`. `+docs` gives the model the
+`readUiSdkDocs` tool (`?docs=1`). `--prompts prompts-behaviours.json` uses
+the behaviour-heavy set.
+
 ## Running it
 
 ```bash

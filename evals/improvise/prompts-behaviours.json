@@ -1,0 +1,22 @@
+[
+  {
+    "id": "board",
+    "prompt": "Make a chore board with three columns: Iris, Theo and Unassigned. Chores: Feed the cat, Tidy toys, Water plants, Set the table (all start Unassigned). Chores can be dragged between columns, and moved with the keyboard too. Then move 'Feed the cat' to Theo.",
+    "operation": "move Feed the cat to Theo"
+  },
+  {
+    "id": "reorder",
+    "prompt": "Make a list of bedtime story options (The Gruffalo, Zog, Room on the Broom, Stick Man, Tiddler) the kids can put in order of preference, by dragging or with the keyboard. Then move Zog to the top.",
+    "operation": "move Zog to the top"
+  },
+  {
+    "id": "picker",
+    "prompt": "Make a recipe picker for Saturday's dinner from our recipe book, with type-to-filter, fully usable by keyboard (type, arrow keys, Enter). Then choose Fish pie.",
+    "operation": "choose Fish pie"
+  },
+  {
+    "id": "grid",
+    "prompt": "Make a week planner grid (Monday to Sunday × breakfast, lunch, dinner) you can move around with the arrow keys, where Enter or Space marks a cell as 'eating out'. Then mark Saturday dinner as eating out.",
+    "operation": "mark Saturday dinner"
+  }
+]

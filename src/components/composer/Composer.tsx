@@ -45,6 +45,7 @@ export function Composer({ hidden }: { hidden?: boolean }) {
             context: context(),
             improviser: improvise.runtime,
             forceImprovise: improvise.force,
+            uiSdkDocs: improvise.docs,
           },
         }
       },
@@ -60,6 +61,8 @@ export function Composer({ hidden }: { hidden?: boolean }) {
     },
     async onToolCall({ toolCall }) {
       const name = toolCall.toolName
+      // Server-executed tools (e.g. readUiSdkDocs) already have their output.
+      if (name === "readUiSdkDocs") return
       let output: unknown
       try {
         if (isAppTool(name)) {
@@ -211,6 +214,8 @@ function describe(name: string, input?: Record<string, unknown>) {
       return "Checked the improvised panel"
     case "improvisedAct":
       return "Used the improvised panel"
+    case "readUiSdkDocs":
+      return `Read UI SDK docs: ${(input?.section as string) ?? "…"}`
     case "snapshot":
       return "Read the screen"
     case "query":

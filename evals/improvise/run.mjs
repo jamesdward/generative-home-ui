@@ -9,6 +9,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import puppeteer from "puppeteer-core"
+import { probeKeyboard } from "./keyboard.mjs"
 
 const args = process.argv.slice(2)
 const opt = (name, fallback) => {
@@ -18,16 +19,16 @@ const opt = (name, fallback) => {
 const RUNS = Number(opt("runs", 1))
 const URL_BASE = opt("url", "http://localhost:3000")
 const ONLY = opt("only", null)
-const RUNTIMES = opt("runtimes", "ui-sdk,react").split(",")
+// An arm is a runtime, optionally with UI SDK's docs available to the model.
+const RUNTIMES = opt("arms", opt("runtimes", "ui-sdk,react")).split(",")
+const PROMPTS = opt("prompts", "prompts.json")
 const CHROME =
   process.env.CHROME_PATH ??
   (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "google-chrome")
 const TURN_TIMEOUT = 240_000
 
 const here = path.dirname(new URL(import.meta.url).pathname)
-const prompts = JSON.parse(fs.readFileSync(path.join(here, "prompts.json"), "utf8")).filter(
-  (p) => !ONLY || p.id === ONLY,
-)
+const prompts = JSON.parse(fs.readFileSync(path.join(here, PROMPTS), "utf8")).filter((p) => !ONLY || p.id === ONLY)
 
 const browser = await puppeteer.launch({
   executablePath: CHROME,
@@ -42,7 +43,7 @@ for (const p of prompts) {
       const r = await runOne(p, runtime, run)
       results.push(r)
       console.log(
-        `${p.id.padEnd(10)} ${runtime.padEnd(7)} #${run}  built=${r.built} operated=${r.operated} a11y=${r.a11y.serious}/${r.a11y.total} attempts=${r.attempts} ${r.seconds}s ${r.tokens.total}tok`,
+        `${p.id.padEnd(10)} ${runtime.padEnd(12)} #${run}  built=${r.built} operated=${r.operated} a11y=${r.a11y.serious}/${r.a11y.total} kb=${r.keyboard ? `${r.keyboard.arrowWorking}/${r.keyboard.composites} arrows, ${r.keyboard.tabStops} tabs, ${r.keyboard.unreachable} unreachable` : "–"} docs=${r.docsReads.length} ${r.seconds}s ${r.tokens.total}tok`,
       )
     }
   }
@@ -60,7 +61,9 @@ async function runOne(p, runtime, run) {
   page.on("response", (res) => {
     if (res.url().includes("/api/compose")) modelCalls++
   })
-  await page.goto(`${URL_BASE}/?theme=day&improviser=${runtime}&improvise=force`, { waitUntil: "networkidle0" })
+  const [rt, extra] = runtime.split("+")
+  const params = `theme=day&improviser=${rt}&improvise=force${extra === "docs" ? "&docs=1" : ""}`
+  await page.goto(`${URL_BASE}/?${params}`, { waitUntil: "networkidle0" })
   await page.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (k !== "home.improviser") localStorage.removeItem(k)
   })
@@ -125,6 +128,8 @@ async function runOne(p, runtime, run) {
     { input: 0, output: 0 },
   )
 
+  const keyboard = data.status?.ready ? await probeKeyboard(page) : null
+
   const shotDir = path.join(here, "results", "screens")
   fs.mkdirSync(shotDir, { recursive: true })
   await page.screenshot({ path: path.join(shotDir, `${p.id}-${runtime}-${run}.png`) })
@@ -147,6 +152,8 @@ async function runOne(p, runtime, run) {
     },
     toolCalls: data.tools.map((t) => `${t.name}${t.output?.ok === false ? " (failed)" : ""}`),
     usedModulesToo: data.tools.some((t) => t.name === "act"),
+    keyboard,
+    docsReads: data.tools.filter((t) => t.name === "readUiSdkDocs").map((t) => t.input?.section),
     exposedActions: Array.isArray(data.snapshot) ? data.snapshot.flatMap((c) => c.actions ?? []) : [],
     seconds,
     modelCalls,
@@ -161,24 +168,31 @@ function summarise(rs) {
   const by = (rt) => rs.filter((r) => r.runtime === rt)
   const pct = (xs, f) => (xs.length ? `${Math.round((xs.filter(f).length / xs.length) * 100)}%` : "–")
   const avg = (xs, f) => (xs.length ? Math.round(xs.reduce((a, r) => a + f(r), 0) / xs.length) : 0)
+  const avg1 = (xs, f) => avg(xs, (r) => f(r) * 10) / 10
   const rows = RUNTIMES.map((rt) => {
     const xs = by(rt)
-    return `| ${rt} | ${xs.length} | ${pct(xs, (r) => r.built)} | ${pct(xs, (r) => r.firstTry)} | ${pct(xs, (r) => r.operated)} | ${avg(xs, (r) => r.a11y.serious * 10) / 10} | ${avg(xs, (r) => r.seconds)}s | ${avg(xs, (r) => r.modelCalls)} | ${avg(xs, (r) => r.tokens.total).toLocaleString()} | ${avg(xs, (r) => r.code?.scriptChars ?? 0).toLocaleString()} |`
+    const comp = xs.reduce((a, r) => a + (r.keyboard?.composites ?? 0), 0)
+    const working = xs.reduce((a, r) => a + (r.keyboard?.arrowWorking ?? 0), 0)
+    return `| ${rt} | ${xs.length} | ${pct(xs, (r) => r.built)} | ${pct(xs, (r) => r.firstTry)} | ${pct(xs, (r) => r.operated)} | ${avg1(xs, (r) => r.a11y.serious)} | ${working}/${comp} | ${avg1(xs, (r) => r.keyboard?.unreachable ?? 0)} | ${avg1(xs, (r) => r.docsReads?.length ?? 0)} | ${avg(xs, (r) => r.seconds)}s | ${avg(xs, (r) => r.modelCalls)} | ${avg(xs, (r) => r.tokens.total).toLocaleString()} | ${avg(xs, (r) => r.code?.scriptChars ?? 0).toLocaleString()} |`
   })
+  const kb = (r) =>
+    r.keyboard
+      ? `${r.keyboard.arrowWorking}/${r.keyboard.composites} arrows · ${r.keyboard.tabStops} tabs · ${r.keyboard.unreachable} unreachable`
+      : "–"
   const detail = rs.map(
     (r) =>
-      `| ${r.prompt} | ${r.runtime} | ${r.run} | ${r.built ? "✅" : "❌"} | ${r.attempts} | ${r.operated ? "✅" : "❌"} | ${r.a11y.ids.join(", ") || "none"} | ${r.seconds}s | ${r.tokens.total.toLocaleString()} |`,
+      `| ${r.prompt} | ${r.runtime} | ${r.run} | ${r.built ? "✅" : "❌"} | ${r.attempts} | ${r.operated ? "✅" : "❌"} | ${r.a11y.ids.join(", ") || "none"} | ${kb(r)} | ${r.docsReads?.join(", ") || "–"} | ${r.seconds}s | ${r.tokens.total.toLocaleString()} |`,
   )
-  return `# Improvise eval: UI SDK vs React + shadcn
+  return `# Improvise eval (${PROMPTS})
 
-${new Date().toISOString()} · ${RUNS} run(s) per prompt per runtime
+${new Date().toISOString()} · ${RUNS} run(s) per prompt per arm
 
-| Runtime | Runs | Built | First try | Operated | Serious a11y issues (avg) | Time (avg) | Model calls (avg) | Tokens (avg) | Script chars (avg) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Arm | Runs | Built | First try | Operated | Serious a11y issues (avg) | Arrow-key widgets working | Unreachable controls (avg) | Docs reads (avg) | Time (avg) | Model calls (avg) | Tokens (avg) | Script chars (avg) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ${rows.join("\n")}
 
-| Prompt | Runtime | Run | Built | Attempts | Operated | a11y violations | Time | Tokens |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Prompt | Arm | Run | Built | Attempts | Operated | a11y violations | Keyboard | Docs read | Time | Tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ${detail.join("\n")}
 `
 }

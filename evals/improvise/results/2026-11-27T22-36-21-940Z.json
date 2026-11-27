@@ -1,0 +1,1310 @@
+[
+  {
+    "prompt": "board",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 2,
+      "serious": 1,
+      "ids": [
+        "aria-allowed-role",
+        "aria-required-children"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "move"
+    ],
+    "seconds": 31,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 116296,
+      "output": 3677,
+      "total": 119973
+    },
+    "code": {
+      "scriptChars": 4662,
+      "htmlChars": 1136
+    },
+    "errors": [],
+    "source": {
+      "script": "const CHORES = ['Feed the cat', 'Tidy toys', 'Water plants', 'Set the table'];\nconst COLS = ['Iris', 'Theo', 'Unassigned'];\nlet apiRef = null;\nconst board = core.definePrimitive({\n  name: 'chore-board',\n  options: {},\n  state: () => ({ assign: Object.fromEntries(CHORES.map((c) => [c, 'Unassigned'])), note: '' }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const find = (list, v) => list.find((x) => x.toLowerCase() === String(v).toLowerCase());\n    apiRef = {\n      move: (chore, column, event) => {\n        const c = find(CHORES, chore);\n        const col = find(COLS, column);\n        if (!c || !col) return;\n        const s = context.store.get();\n        change('assign', { ...s.assign, [c]: col }, { reason: 'item-press', event });\n      },\n    };\n    return apiRef;\n  },\n  slots: (slot) => ({\n    root: slot({\n      role: 'group',\n      bind: (el, part) => {\n        let focusChore = null;\n        const render = () => {\n          const s = part.store.get();\n          el.textContent = '';\n          const wrap = document.createElement('div');\n          wrap.className = 'cb-cols';\n          COLS.forEach((col) => {\n            const colEl = document.createElement('div');\n            colEl.className = 'cb-col';\n            colEl.setAttribute('role', 'list');\n            colEl.setAttribute('aria-label', col + ' column');\n            const items = CHORES.filter((c) => s.assign[c] === col);\n            const h = document.createElement('h3');\n            h.textContent = col;\n            const n = document.createElement('span');\n            n.className = 'cb-count';\n            n.textContent = String(items.length);\n            h.appendChild(n);\n            colEl.appendChild(h);\n            colEl.addEventListener('dragover', (e) => { e.preventDefault(); colEl.dataset.over = 'true'; });\n            colEl.addEventListener('dragleave', () => { colEl.dataset.over = 'false'; });\n            colEl.addEventListener('drop', (e) => {\n              e.preventDefault();\n              colEl.dataset.over = 'false';\n              const chore = e.dataTransfer && e.dataTransfer.getData('text/plain');\n              if (chore) { focusChore = chore; apiRef.move(chore, col, e); }\n            });\n            if (!items.length) {\n              const em = document.createElement('div');\n              em.className = 'cb-empty';\n              em.textContent = 'Drop a chore here';\n              colEl.appendChild(em);\n            }\n            items.forEach((chore) => {\n              const b = document.createElement('button');\n              b.type = 'button';\n              b.className = 'cb-chore';\n              b.draggable = true;\n              b.textContent = chore;\n              b.setAttribute('role', 'listitem');\n              b.setAttribute('aria-label', chore + ', in ' + col + '. Arrow left or right to move.');\n              b.dataset.chore = chore;\n              b.addEventListener('dragstart', (e) => {\n                e.dataTransfer.setData('text/plain', chore);\n                e.dataTransfer.effectAllowed = 'move';\n                b.dataset.dragging = 'true';\n              });\n              b.addEventListener('dragend', () => { b.dataset.dragging = 'false'; });\n              b.addEventListener('keydown', (e) => {\n                const i = COLS.indexOf(col);\n                let j = i;\n                if (e.key === 'ArrowLeft') j = Math.max(0, i - 1);\n                else if (e.key === 'ArrowRight') j = Math.min(COLS.length - 1, i + 1);\n                else return;\n                e.preventDefault();\n                if (j !== i) { focusChore = chore; apiRef.move(chore, COLS[j], e); }\n              });\n              colEl.appendChild(b);\n            });\n            wrap.appendChild(colEl);\n          });\n          el.appendChild(wrap);\n          const hint = document.createElement('div');\n          hint.className = 'cb-hint';\n          hint.textContent = 'Drag a chore to a column, or focus it and press the left or right arrow key.';\n          el.appendChild(hint);\n          const live = document.createElement('div');\n          live.setAttribute('aria-live', 'polite');\n          live.style.cssText = 'position:absolute;left:-9999px';\n          el.appendChild(live);\n          if (focusChore) {\n            const t = el.querySelector('[data-chore=\"' + focusChore + '\"]');\n            if (t) { t.focus(); live.textContent = focusChore + ' moved to ' + s.assign[focusChore]; }\n            focusChore = null;\n          }\n        };\n        render();\n        return part.store.subscribe(render);\n      },\n    }),\n  }),\n  agent: { actions: ['move'] },\n});\nweb.createParts(board, { root: 'chore-board' });",
+      "html": "<style>\nchore-board { display: block; }\n.cb-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }\n.cb-col { border: 1px solid var(--line-faint); border-radius: var(--radius-control); padding: var(--space-3); min-height: 220px; display: flex; flex-direction: column; gap: var(--space-2); }\n.cb-col[data-over='true'] { background: var(--tint); }\n.cb-col h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 500; display: flex; justify-content: space-between; }\n.cb-count { color: var(--muted); font-weight: 300; }\n.cb-chore { text-align: left; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: transparent; color: var(--ink); font-size: var(--text-md); cursor: grab; }\n.cb-chore:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n.cb-chore[data-dragging='true'] { opacity: 0.4; }\n.cb-hint { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-3); }\n.cb-empty { color: var(--muted); font-size: var(--text-sm); }\n</style>\n<chore-board aria-label=\"Chore board\"></chore-board>"
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct",
+      "improvisedSnapshot"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "move"
+    ],
+    "seconds": 34,
+    "modelCalls": 5,
+    "tokens": {
+      "input": 144375,
+      "output": 3676,
+      "total": 148051
+    },
+    "code": {
+      "scriptChars": 3008,
+      "htmlChars": 849
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLS=['Iris','Theo','Unassigned'];\nconst CHORES=['Feed the cat','Tidy toys','Water plants','Set the table'];\nlet board=null;\nlet focusChore=null;\nlet statusText='';\nconst choreBoard=core.definePrimitive({\n name:'chore-board',\n options:{},\n state:()=>({assignments:Object.fromEntries(CHORES.map(c=>[c,'Unassigned']))}),\n api:(context)=>{\n  const change=core.createChange(context);\n  const api={\n   move:(chore,col,event)=>{\n    const cur=context.store.get().assignments;\n    const name=CHORES.find(c=>c.toLowerCase()===String(chore).toLowerCase());\n    const column=COLS.find(c=>c.toLowerCase()===String(col).toLowerCase());\n    if(!name||!column||cur[name]===column) return;\n    statusText=name+' moved to '+column;\n    change('assignments',{...cur,[name]:column},{reason:'item-press',event});\n   }\n  };\n  board=api;\n  return api;\n },\n slots:(slot)=>({\n  root:slot({\n   role:'group',\n   bind:(el,part)=>{\n    const render=()=>{\n     const a=part.store.get().assignments;\n     el.replaceChildren();\n     const wrap=document.createElement('div');wrap.className='cb-cols';\n     COLS.forEach(col=>{\n      const c=document.createElement('div');c.className='cb-col';\n      c.setAttribute('role','group');c.setAttribute('aria-label',col+' column');\n      const h=document.createElement('h3');h.textContent=col;c.appendChild(h);\n      c.addEventListener('dragover',e=>{e.preventDefault();c.dataset.over='true';});\n      c.addEventListener('dragleave',()=>{c.dataset.over='false';});\n      c.addEventListener('drop',e=>{e.preventDefault();c.dataset.over='false';const n=e.dataTransfer.getData('text/plain');focusChore=n;board&&board.move(n,col,e);});\n      CHORES.filter(n=>a[n]===col).forEach(n=>{\n       const b=document.createElement('button');\n       b.type='button';b.className='cb-chore';b.textContent=n;b.draggable=true;\n       b.setAttribute('aria-label',n+', in '+col+'. Arrow left or right to move.');\n       b.dataset.chore=n;\n       b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',n);e.dataTransfer.effectAllowed='move';});\n       b.addEventListener('keydown',e=>{\n        const i=COLS.indexOf(a[n]);\n        let j=i;\n        if(e.key==='ArrowLeft')j=Math.max(0,i-1);\n        else if(e.key==='ArrowRight')j=Math.min(COLS.length-1,i+1);\n        else return;\n        e.preventDefault();\n        focusChore=n;\n        board&&board.move(n,COLS[j],e);\n       });\n       c.appendChild(b);\n      });\n      wrap.appendChild(c);\n     });\n     el.appendChild(wrap);\n     const hint=document.createElement('div');hint.className='cb-hint';hint.setAttribute('aria-live','polite');\n     hint.textContent=statusText||'Drag a chore to a column, or focus it and press the left or right arrow key.';\n     el.appendChild(hint);\n     if(focusChore){const f=el.querySelector('[data-chore=\"'+focusChore+'\"]');if(f)f.focus();focusChore=null;}\n    };\n    render();\n    return part.store.subscribe(render);\n   }\n  })\n }),\n agent:{actions:['move']}\n});\nweb.createParts(choreBoard,{root:'chore-board'});",
+      "html": "<style>\n chore-board{display:block}\n .cb-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}\n .cb-col{border:1px solid var(--line-faint);border-radius:var(--radius-control);padding:var(--space-3);min-height:180px;display:flex;flex-direction:column;gap:var(--space-2)}\n .cb-col[data-over='true']{background:var(--tint)}\n .cb-col h3{margin:0 0 var(--space-2);font-size:var(--text-md);font-weight:500}\n .cb-chore{padding:var(--space-3);border:1px solid var(--line-faint);border-radius:var(--radius-control);background:transparent;color:var(--ink);font:inherit;font-size:var(--text-md);text-align:left;cursor:grab}\n .cb-chore:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n .cb-hint{color:var(--muted);font-size:var(--text-sm);margin-top:var(--space-3)}\n</style>\n<chore-board aria-label=\"Chore board\"></chore-board>"
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "ui-sdk+docs",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0
+    },
+    "docsReads": [
+      "Drag and Drop",
+      "Define a Primitive",
+      "Compose Behaviors"
+    ],
+    "exposedActions": [
+      "move",
+      "moveBy",
+      "pick",
+      "drop",
+      "cancel"
+    ],
+    "seconds": 86,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 303316,
+      "output": 11397,
+      "total": 314713
+    },
+    "code": {
+      "scriptChars": 7918,
+      "htmlChars": 1389
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLS=[['iris','Iris'],['theo','Theo'],['unassigned','Unassigned']];\nconst NAMES=Object.fromEntries(COLS);\nconst ORDER=COLS.map(c=>c[0]);\nconst h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(v===false||v==null)continue;e.setAttribute(k,v===true?'':v)}kids.forEach(k=>e.append(k));return e};\nconst board=core.definePrimitive({\n  name:'chore-board',\n  state:()=>({lists:{iris:[],theo:[],unassigned:['Feed the cat','Tidy toys','Water plants','Set the table']},picked:null,origin:null,message:''}),\n  api:(context)=>{\n    const get=()=>context.store.get();\n    const colKey=(c)=>{const k=String(c).trim().toLowerCase();return NAMES[k]?k:null};\n    const find=(lists,chore)=>ORDER.find(k=>lists[k].includes(chore));\n    const resolve=(name)=>{const n=String(name).trim().toLowerCase();for(const k of ORDER){const m=get().lists[k].find(c=>c.toLowerCase()===n);if(m)return m}return null};\n    const place=(chore,to,picked)=>{\n      const s=get();const from=find(s.lists,chore);\n      if(!from)return false;\n      if(from===to)return true;\n      const lists={};for(const k of ORDER)lists[k]=s.lists[k].filter(c=>c!==chore);\n      lists[to]=[...lists[to],chore];\n      context.store.set({...s,lists,message:picked?`${chore} is now in ${NAMES[to]}. Space to drop, Escape to cancel.`:`${chore} moved to ${NAMES[to]}.`});\n      return true;\n    };\n    return {\n      move(chore,column){const c=resolve(chore);const to=colKey(column);if(!c||!to)return false;return place(c,to,get().picked===c)},\n      moveBy(chore,dir){const s=get();const i=ORDER.indexOf(find(s.lists,chore));const j=i+dir;if(i<0||j<0||j>=ORDER.length)return false;return place(chore,ORDER[j],true)},\n      pick(chore){const c=resolve(chore);if(!c)return false;const s=get();context.store.set({...s,picked:c,origin:find(s.lists,c),message:`Picked up ${c}. Use left and right arrows to move it, Space to drop.`});return true},\n      drop(){const s=get();if(!s.picked)return false;context.store.set({...s,picked:null,origin:null,message:`${s.picked} dropped in ${NAMES[find(s.lists,s.picked)]}.`});return true},\n      cancel(){const s=get();if(!s.picked)return false;const c=s.picked,o=s.origin;place(c,o,false);const t=get();context.store.set({...t,picked:null,origin:null,message:`Move cancelled. ${c} is back in ${NAMES[o]}.`});return true},\n    };\n  },\n  slots:(slot)=>({\n    root:slot({\n      role:'group',\n      bind:(el,part)=>{\n        const api=part.api,store=part.store;\n        const hintId=part.id+'-hint';\n        const hint=h('p',{id:hintId,class:'cb-hint'},'Drag a chore to another column. Or press Space on a chore to pick it up, use the left and right arrows to move it, then Space to drop (Escape cancels).');\n        const status=h('p',{role:'status','aria-live':'polite',class:'cb-status'});\n        const grid=h('div',{class:'cb-grid'});\n        el.replaceChildren(hint,grid,status);\n        const render=()=>{\n          const s=store.get();\n          const active=document.activeElement;\n          const focusChore=grid.contains(active)?active.getAttribute('data-chore'):null;\n          grid.replaceChildren(...COLS.map(([k,label])=>{\n            const items=s.lists[k];\n            return h('section',{class:'cb-col','data-col':k,role:'group','aria-label':label+' chores'},\n              h('h3',{class:'cb-title'},label,h('span',{class:'cb-count'},String(items.length))),\n              h('div',{class:'cb-items'},...(items.length?items.map(c=>h('button',{type:'button',class:'cb-chore','data-chore':c,'aria-pressed':String(s.picked===c),'aria-describedby':hintId,'data-picked':s.picked===c},c)):[h('p',{class:'cb-empty'},'Nothing here')])));\n          }));\n          status.textContent=s.message;\n          if(focusChore){const n=[...grid.querySelectorAll('[data-chore]')].find(b=>b.getAttribute('data-chore')===focusChore);if(n)n.focus()}\n        };\n        render();\n        const unsub=store.subscribe(render);\n        let drag=null,suppress=false;\n        const colAt=(x,y)=>{for(const n of document.elementsFromPoint(x,y)){const c=n.closest&&n.closest('[data-col]');if(c&&el.contains(c))return c.dataset.col}return null};\n        const highlight=(over)=>grid.querySelectorAll('[data-col]').forEach(c=>{if(c.dataset.col===over)c.setAttribute('data-over','');else c.removeAttribute('data-over')});\n        const stopDrag=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onAbort);window.removeEventListener('keydown',onEsc,true);drag=null;highlight(null)};\n        const onMove=(e)=>{\n          if(!drag)return;\n          const dx=e.clientX-drag.x,dy=e.clientY-drag.y;\n          if(!drag.active){if(Math.hypot(dx,dy)<6)return;drag.active=true;drag.item.setAttribute('data-dragging','')}\n          drag.item.style.transform=`translate(${dx}px,${dy}px)`;\n          highlight(colAt(e.clientX,e.clientY));\n        };\n        const onUp=(e)=>{\n          if(!drag)return;\n          const d=drag,was=d.active;\n          const col=was?colAt(e.clientX,e.clientY):null;\n          stopDrag();\n          if(was){suppress=true;setTimeout(()=>{suppress=false},0);if(col)api.move(d.chore,col);render()}\n        };\n        const onAbort=()=>{const was=drag&&drag.active;stopDrag();if(was)render()};\n        const onEsc=(e)=>{if(e.key==='Escape'&&drag&&drag.active){e.preventDefault();e.stopPropagation();onAbort()}};\n        const onDown=(e)=>{\n          if(e.button!==0)return;\n          const b=e.target.closest&&e.target.closest('[data-chore]');\n          if(!b)return;\n          drag={chore:b.getAttribute('data-chore'),item:b,x:e.clientX,y:e.clientY,active:false};\n          window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',onAbort);window.addEventListener('keydown',onEsc,true);\n        };\n        const onClick=(e)=>{\n          if(suppress)return;\n          const s=store.get();\n          const b=e.target.closest&&e.target.closest('[data-chore]');\n          if(b){const c=b.getAttribute('data-chore');if(s.picked===c)api.drop();else api.pick(c);return}\n          const col=e.target.closest&&e.target.closest('[data-col]');\n          if(col&&s.picked){api.move(s.picked,col.dataset.col);api.drop()}\n        };\n        const focusIn=(col,idx)=>{const items=[...grid.querySelectorAll('[data-col=\"'+col+'\"] [data-chore]')];if(items.length){items[Math.min(idx,items.length-1)].focus();return true}return false};\n        const onKey=(e)=>{\n          const b=e.target.closest&&e.target.closest('[data-chore]');\n          if(!b)return;\n          const chore=b.getAttribute('data-chore');const s=store.get();\n          const colEl=b.closest('[data-col]');const col=colEl.dataset.col;\n          const siblings=[...colEl.querySelectorAll('[data-chore]')];const idx=siblings.indexOf(b);\n          if(e.key==='Escape'&&s.picked){e.preventDefault();api.cancel();return}\n          if(e.key==='ArrowLeft'||e.key==='ArrowRight'){\n            e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;\n            if(s.picked===chore){api.moveBy(chore,dir);return}\n            let i=ORDER.indexOf(col)+dir;\n            while(i>=0&&i<ORDER.length){if(focusIn(ORDER[i],idx))return;i+=dir}\n            return;\n          }\n          if((e.key==='ArrowUp'||e.key==='ArrowDown')&&s.picked!==chore){\n            e.preventDefault();const n=siblings[idx+(e.key==='ArrowUp'?-1:1)];if(n)n.focus();\n          }\n        };\n        el.addEventListener('pointerdown',onDown);el.addEventListener('click',onClick);el.addEventListener('keydown',onKey);\n        return ()=>{unsub();stopDrag();el.removeEventListener('pointerdown',onDown);el.removeEventListener('click',onClick);el.removeEventListener('keydown',onKey)};\n      },\n    }),\n  }),\n  agent:{actions:['move','moveBy','pick','drop','cancel']},\n});\nweb.createParts(board,{root:'chore-board'});",
+      "html": "<style>\nchore-board{display:block}\n.cb-hint{color:var(--muted);font-size:var(--text-sm);margin:0 0 var(--space-4)}\n.cb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}\n.cb-col{border:1px solid var(--line-faint);border-radius:var(--radius-control);padding:var(--space-3);min-height:240px;display:flex;flex-direction:column;gap:var(--space-3);transition:background .15s}\n.cb-col[data-over]{background:var(--tint);outline:2px solid var(--ink)}\n.cb-title{margin:0;font-size:var(--text-md);font-weight:500;display:flex;justify-content:space-between;align-items:baseline}\n.cb-count{color:var(--muted);font-size:var(--text-sm)}\n.cb-items{display:flex;flex-direction:column;gap:var(--space-2);flex:1}\n.cb-chore{touch-action:none;user-select:none;cursor:grab;text-align:left;padding:var(--space-3) var(--space-4);font-size:var(--text-md);border:1px solid var(--line-faint);border-radius:var(--radius-control);background:var(--bg,#fff);color:var(--ink)}\n.cb-chore[data-picked]{outline:2px solid var(--ink);background:var(--tint)}\n.cb-chore[data-dragging]{position:relative;z-index:10;cursor:grabbing;opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.18)}\n.cb-empty{margin:0;color:var(--muted);font-size:var(--text-sm)}\n.cb-status{margin:var(--space-3) 0 0;color:var(--muted);font-size:var(--text-sm);min-height:1.4em}\n</style>\n<chore-board aria-label=\"Chore board\"></chore-board>"
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "ui-sdk+docs",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": false,
+    "attempts": 4,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "composeLayout",
+      "composeLayout",
+      "composeLayout",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0
+    },
+    "docsReads": [
+      "Drag and Drop",
+      "Compose Behaviors"
+    ],
+    "exposedActions": [
+      "place",
+      "move",
+      "grab",
+      "drop",
+      "cancel"
+    ],
+    "seconds": 147,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 546562,
+      "output": 25006,
+      "total": 571568
+    },
+    "code": {
+      "scriptChars": 7950,
+      "htmlChars": 1580
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLS = [[\"iris\",\"Iris\"],[\"theo\",\"Theo\"],[\"unassigned\",\"Unassigned\"]];\nconst N = (s) => String(s).trim().toLowerCase();\nconst ck = (n) => { const c = COLS.find((c) => c[0] === N(n) || N(c[1]) === N(n)); return c && c[0]; };\nconst find = (L, x) => { for (const [k] of COLS) { const i = L[k].findIndex((c) => N(c) === N(x)); if (i >= 0) return { col: k, i, name: L[k][i] }; } return null; };\n\nconst board = core.definePrimitive({\n  name: \"chore-board\",\n  options: {},\n  state: () => ({\n    lists: { iris: [], theo: [], unassigned: [\"Feed the cat\",\"Tidy toys\",\"Water plants\",\"Set the table\"] },\n    grabbed: null,\n    note: \"\",\n  }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const get = () => context.store.get();\n    const put = (p) => context.store.set({ ...get(), ...p });\n    let origin = null;\n    const place = (chore, col, index, event, reason) => {\n      const k = ck(col), cur = get().lists, f = find(cur, chore);\n      if (!k || !f) return false;\n      const next = {};\n      for (const [key] of COLS) next[key] = cur[key].filter((c) => c !== f.name);\n      const i = index == null ? next[k].length : Math.max(0, Math.min(index, next[k].length));\n      next[k].splice(i, 0, f.name);\n      const ok = change(\"lists\", next, { reason: reason || \"item-press\", event });\n      put({ note: f.name + \" in \" + k + \", position \" + (i + 1) });\n      return ok;\n    };\n    return {\n      place,\n      move: (chore, col, event) => place(chore, col, null, event, \"item-press\"),\n      grab: (chore) => {\n        const f = find(get().lists, chore);\n        if (f) { origin = f; put({ grabbed: f.name, note: \"Picked up \" + f.name }); }\n        return !!f;\n      },\n      drop: () => { const g = get().grabbed; if (g) put({ grabbed: null, note: \"Dropped \" + g }); return !!g; },\n      cancel: () => {\n        const g = get().grabbed;\n        if (g) { place(g, origin.col, origin.i, undefined, \"list-navigation\"); put({ grabbed: null, note: \"Cancelled\" }); }\n        return !!g;\n      },\n    };\n  },\n  slots: (slot) => ({\n    root: slot({\n      attrs: () => ({ role: \"group\" }),\n      bind: (el, part) => {\n        const api = part.api, store = part.store;\n        el.innerHTML = '<div class=\"board\"></div><p class=\"hint\" id=\"chore-hint\">Drag a chore to another column. Keyboard: focus a chore, press Space to pick it up, arrow keys to move, Space to drop, Escape to cancel.</p><div aria-live=\"assertive\" style=\"position:absolute;width:1px;height:1px;overflow:hidden\"></div>';\n        const boardEl = el.firstChild, live = el.lastChild;\n        let focusKey = null;\n\n        const render = () => {\n          const s = store.get(), ae = document.activeElement, had = boardEl.contains(ae);\n          if (had && ae.dataset.chore) focusKey = ae.dataset.chore;\n          boardEl.textContent = \"\";\n          for (const [key, label] of COLS) {\n            const col = document.createElement(\"div\");\n            col.className = \"col\";\n            col.dataset.col = key;\n            col.setAttribute(\"aria-label\", label + \" column\");\n            col.innerHTML = \"<h3></h3>\";\n            col.firstChild.append(label, Object.assign(document.createElement(\"span\"), { textContent: s.lists[key].length }));\n            if (!s.lists[key].length) col.append(Object.assign(document.createElement(\"div\"), { className: \"empty\", textContent: \"Drop a chore here\" }));\n            for (const chore of s.lists[key]) {\n              const b = document.createElement(\"button\");\n              b.type = \"button\";\n              b.className = \"chore-card\";\n              b.dataset.chore = chore;\n              b.dataset.col = key;\n              b.setAttribute(\"aria-describedby\", \"chore-hint\");\n              b.setAttribute(\"aria-pressed\", String(s.grabbed === chore));\n              b.setAttribute(\"aria-label\", chore + \", in \" + label);\n              b.textContent = chore;\n              col.append(b);\n            }\n            boardEl.append(col);\n          }\n          if (had && focusKey) {\n            const t = [...boardEl.querySelectorAll(\".chore-card\")].find((c) => c.dataset.chore === focusKey);\n            if (t) t.focus();\n          }\n          live.textContent = s.note;\n        };\n        render();\n        const unsub = store.subscribe(render);\n\n        const onKey = (e) => {\n          const card = e.target.closest && e.target.closest(\".chore-card\");\n          if (!card) return;\n          const chore = card.dataset.chore, s = store.get(), f = find(s.lists, chore);\n          if (!f) return;\n          const grabbed = s.grabbed === chore, k = e.key;\n          focusKey = chore;\n          if (k === \" \" || k === \"Enter\") { e.preventDefault(); grabbed ? api.drop() : api.grab(chore); }\n          else if (!grabbed) return;\n          else if (k === \"Escape\") { e.preventDefault(); api.cancel(); }\n          else if (k === \"ArrowLeft\" || k === \"ArrowRight\") {\n            e.preventDefault();\n            const n = COLS[COLS.findIndex((c) => c[0] === f.col) + (k === \"ArrowLeft\" ? -1 : 1)];\n            if (n) api.place(chore, n[0], f.i, e, \"list-navigation\");\n          } else if (k === \"ArrowUp\" || k === \"ArrowDown\") {\n            e.preventDefault();\n            api.place(chore, f.col, f.i + (k === \"ArrowUp\" ? -1 : 1), e, \"list-navigation\");\n          }\n        };\n        el.addEventListener(\"keydown\", onKey);\n\n        const onDown = (e) => {\n          const card = e.target.closest && e.target.closest(\".chore-card\");\n          if (!card || e.button !== 0) return;\n          const chore = card.dataset.chore, sx = e.clientX, sy = e.clientY;\n          let ghost = null, over = null, ox = 0, oy = 0;\n          const onMove = (ev) => {\n            if (!ghost) {\n              if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;\n              const r = card.getBoundingClientRect();\n              ox = sx - r.left; oy = sy - r.top;\n              ghost = card.cloneNode(true);\n              ghost.classList.add(\"ghost\");\n              ghost.style.width = r.width + \"px\";\n              document.body.append(ghost);\n              card.dataset.dragging = \"\";\n            }\n            ghost.style.transform = \"translate(\" + (ev.clientX - ox) + \"px,\" + (ev.clientY - oy) + \"px)\";\n            const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest(\".col\");\n            if (over) over.removeAttribute(\"data-over\");\n            over = c && boardEl.contains(c) ? c : null;\n            if (over) over.setAttribute(\"data-over\", \"\");\n          };\n          const cleanup = () => {\n            window.removeEventListener(\"pointermove\", onMove);\n            window.removeEventListener(\"pointerup\", onUp);\n            window.removeEventListener(\"pointercancel\", cleanup);\n            if (ghost) ghost.remove();\n            if (over) over.removeAttribute(\"data-over\");\n            delete card.dataset.dragging;\n          };\n          const onUp = (ev) => {\n            const dragged = !!ghost, target = over;\n            cleanup();\n            if (!dragged || !target) return;\n            const cards = [...target.querySelectorAll(\".chore-card\")].filter((c) => c.dataset.chore !== chore);\n            let idx = cards.findIndex((c) => { const r = c.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });\n            if (idx < 0) idx = cards.length;\n            focusKey = chore;\n            api.place(chore, target.dataset.col, idx, ev, \"drag\");\n          };\n          window.addEventListener(\"pointermove\", onMove);\n          window.addEventListener(\"pointerup\", onUp);\n          window.addEventListener(\"pointercancel\", cleanup);\n        };\n        el.addEventListener(\"pointerdown\", onDown);\n\n        return () => {\n          unsub();\n          el.removeEventListener(\"keydown\", onKey);\n          el.removeEventListener(\"pointerdown\", onDown);\n        };\n      },\n    }),\n  }),\n  agent: { actions: [\"move\", \"place\", \"grab\", \"drop\", \"cancel\"] },\n});\nweb.createParts(board, { root: \"chore-board\" });",
+      "html": "<style>\n  chore-board { display: block; }\n  chore-board .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }\n  chore-board .col { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-3); min-height: 240px; border: 1px solid var(--line-faint); border-radius: var(--radius-control); }\n  chore-board .col[data-over] { background: var(--tint); outline: 2px solid var(--ink); }\n  chore-board h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 500; display: flex; justify-content: space-between; }\n  chore-board h3 span { color: var(--muted); font-size: var(--text-sm); }\n  .chore-card { text-align: left; font: inherit; font-size: var(--text-md); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: #fff; color: var(--ink); cursor: grab; touch-action: none; user-select: none; }\n  .chore-card[data-dragging] { opacity: .35; }\n  .chore-card[aria-pressed=\"true\"] { outline: 2px solid var(--ink); background: var(--tint); }\n  .chore-card.ghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,.18); cursor: grabbing; }\n  chore-board .empty { color: var(--muted); font-size: var(--text-sm); padding: var(--space-3); text-align: center; border: 1px dashed var(--line-faint); border-radius: var(--radius-control); }\n  chore-board .hint { color: var(--muted); font-size: var(--text-sm); margin: var(--space-3) 0 0; }\n</style>\n<chore-board aria-label=\"Chore board\"></chore-board>"
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 3,
+      "serious": 1,
+      "ids": [
+        "landmark-no-duplicate-banner",
+        "landmark-unique",
+        "nested-interactive"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 12,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 9,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveChore"
+    ],
+    "seconds": 22,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 109677,
+      "output": 2504,
+      "total": 112181
+    },
+    "code": {
+      "scriptChars": 4000,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLUMNS = ['Iris', 'Theo', 'Unassigned']\nconst CHORES = ['Feed the cat', 'Tidy toys', 'Water plants', 'Set the table']\n\nfunction App() {\n  const [assign, setAssign] = React.useState(() => Object.fromEntries(CHORES.map((c) => [c, 'Unassigned'])))\n  const [dragging, setDragging] = React.useState(null)\n  const [over, setOver] = React.useState(null)\n  const [message, setMessage] = React.useState('')\n\n  const moveChore = (chore, column) => {\n    const name = CHORES.find((c) => c.toLowerCase() === String(chore).toLowerCase())\n    const col = COLUMNS.find((c) => c.toLowerCase() === String(column).toLowerCase())\n    if (!name || !col) return\n    setAssign((a) => ({ ...a, [name]: col }))\n    setMessage(name + ' moved to ' + col)\n  }\n\n  const shift = (chore, dir) => {\n    const i = COLUMNS.indexOf(assign[chore])\n    const j = i + dir\n    if (j < 0 || j >= COLUMNS.length) return\n    moveChore(chore, COLUMNS[j])\n  }\n\n  useAgentActions('Chore board', { moveChore }, { assign })\n\n  return (\n    <div role=\"group\" aria-label=\"Chore board\" className=\"flex flex-col gap-4\">\n      <div className=\"grid grid-cols-3 gap-4\">\n        {COLUMNS.map((col) => {\n          const items = CHORES.filter((c) => assign[c] === col)\n          return (\n            <section\n              key={col}\n              role=\"group\"\n              aria-label={col + ' column'}\n              onDragOver={(e) => { e.preventDefault(); setOver(col) }}\n              onDragLeave={() => setOver((o) => (o === col ? null : o))}\n              onDrop={(e) => {\n                e.preventDefault()\n                const chore = e.dataTransfer.getData('text/plain') || dragging\n                if (chore) moveChore(chore, col)\n                setDragging(null)\n                setOver(null)\n              }}\n              className={cn('flex min-h-64 flex-col gap-3 rounded-lg border p-4 transition-colors', over === col ? 'bg-muted border-primary' : 'bg-background')}\n            >\n              <header className=\"flex items-center justify-between\">\n                <h3 className=\"text-lg font-medium tracking-tight\">{col}</h3>\n                <ui.Badge variant=\"secondary\">{items.length}</ui.Badge>\n              </header>\n              {items.length === 0 && <p className=\"text-sm text-muted-foreground\">Drop chores here</p>}\n              {items.map((chore) => (\n                <div\n                  key={chore}\n                  draggable\n                  tabIndex={0}\n                  role=\"button\"\n                  aria-label={chore + ', in ' + col + '. Press left or right arrow to move.'}\n                  onDragStart={(e) => { e.dataTransfer.setData('text/plain', chore); setDragging(chore) }}\n                  onDragEnd={() => { setDragging(null); setOver(null) }}\n                  onKeyDown={(e) => {\n                    if (e.key === 'ArrowLeft') { e.preventDefault(); shift(chore, -1) }\n                    if (e.key === 'ArrowRight') { e.preventDefault(); shift(chore, 1) }\n                  }}\n                  className={cn('flex cursor-grab items-center justify-between gap-2 rounded-md border bg-card px-4 py-3 text-base shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring', dragging === chore && 'opacity-50')}\n                >\n                  <span>{chore}</span>\n                  <span className=\"flex gap-1\">\n                    <ui.Button size=\"sm\" variant=\"ghost\" aria-label={'Move ' + chore + ' left'} disabled={COLUMNS.indexOf(col) === 0} onClick={() => shift(chore, -1)}>←</ui.Button>\n                    <ui.Button size=\"sm\" variant=\"ghost\" aria-label={'Move ' + chore + ' right'} disabled={COLUMNS.indexOf(col) === COLUMNS.length - 1} onClick={() => shift(chore, 1)}>→</ui.Button>\n                  </span>\n                </div>\n              ))}\n            </section>\n          )\n        })}\n      </div>\n      <p className=\"text-sm text-muted-foreground\" aria-live=\"polite\">{message || 'Drag a chore to a column, or focus it and use the arrow keys.'}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 2,
+      "serious": 0,
+      "ids": [
+        "landmark-no-duplicate-banner",
+        "landmark-unique"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveChore"
+    ],
+    "seconds": 21,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 108225,
+      "output": 2194,
+      "total": 110419
+    },
+    "code": {
+      "scriptChars": 3663,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLUMNS = ['Iris', 'Theo', 'Unassigned']\nconst CHORES = ['Feed the cat', 'Tidy toys', 'Water plants', 'Set the table']\n\nfunction App() {\n  const [place, setPlace] = React.useState(() => Object.fromEntries(CHORES.map((c) => [c, 'Unassigned'])))\n  const [dragging, setDragging] = React.useState(null)\n  const [over, setOver] = React.useState(null)\n  const [status, setStatus] = React.useState('Drag a chore to a column, or focus it and press the left or right arrow keys.')\n\n  const moveChore = (chore, column) => {\n    if (!CHORES.includes(chore) || !COLUMNS.includes(column)) return\n    setPlace((p) => ({ ...p, [chore]: column }))\n    setStatus(chore + ' moved to ' + column)\n  }\n\n  useAgentActions('Chore board', { moveChore }, { place })\n\n  const onKeyDown = (e, chore) => {\n    const i = COLUMNS.indexOf(place[chore])\n    let next = null\n    if (e.key === 'ArrowRight' && i < COLUMNS.length - 1) next = COLUMNS[i + 1]\n    if (e.key === 'ArrowLeft' && i > 0) next = COLUMNS[i - 1]\n    if (next) {\n      e.preventDefault()\n      moveChore(chore, next)\n      setTimeout(() => {\n        const el = document.querySelector('[data-chore=\"' + chore + '\"]')\n        if (el) el.focus()\n      }, 0)\n    }\n  }\n\n  return (\n    <div role=\"group\" aria-label=\"Chore board\" className=\"flex flex-col gap-4\">\n      <div className=\"grid grid-cols-3 gap-4\">\n        {COLUMNS.map((col) => {\n          const items = CHORES.filter((c) => place[c] === col)\n          return (\n            <section\n              key={col}\n              role=\"group\"\n              aria-label={col + ' column'}\n              onDragOver={(e) => { e.preventDefault(); setOver(col) }}\n              onDragLeave={() => setOver(null)}\n              onDrop={(e) => {\n                e.preventDefault()\n                const chore = dragging || e.dataTransfer.getData('text/plain')\n                if (chore) moveChore(chore, col)\n                setDragging(null)\n                setOver(null)\n              }}\n              className={cn(\n                'flex min-h-56 flex-col gap-3 rounded-lg border p-4 transition-colors',\n                over === col ? 'bg-muted border-primary' : 'bg-background'\n              )}\n            >\n              <header className=\"flex items-center justify-between\">\n                <h3 className=\"text-lg font-medium tracking-tight\">{col}</h3>\n                <ui.Badge variant=\"secondary\">{items.length}</ui.Badge>\n              </header>\n              {items.length === 0 && (\n                <p className=\"text-sm text-muted-foreground\">Nothing here</p>\n              )}\n              {items.map((chore) => (\n                <div\n                  key={chore}\n                  data-chore={chore}\n                  tabIndex={0}\n                  draggable\n                  role=\"button\"\n                  aria-label={chore + ', in ' + col + '. Press left or right arrow to move.'}\n                  onDragStart={(e) => { setDragging(chore); e.dataTransfer.setData('text/plain', chore); e.dataTransfer.effectAllowed = 'move' }}\n                  onDragEnd={() => { setDragging(null); setOver(null) }}\n                  onKeyDown={(e) => onKeyDown(e, chore)}\n                  className={cn(\n                    'cursor-grab rounded-md border bg-muted px-4 py-3 text-base shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary',\n                    dragging === chore && 'opacity-50'\n                  )}\n                >\n                  {chore}\n                </div>\n              ))}\n            </section>\n          )\n        })}\n      </div>\n      <p className=\"text-sm text-muted-foreground\" aria-live=\"polite\">{status}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 15,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 13,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo",
+      "moveToTop",
+      "moveUp",
+      "moveDown"
+    ],
+    "seconds": 34,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 118549,
+      "output": 4248,
+      "total": 122797
+    },
+    "code": {
+      "scriptChars": 4589,
+      "htmlChars": 1083
+    },
+    "errors": [],
+    "source": {
+      "script": "let apiRef = null;\nconst ranker = core.definePrimitive({\n  name: \"story-ranker\",\n  options: {},\n  state: () => ({ items: [\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"] }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const get = () => context.store.get().items;\n    const find = (l) => get().findIndex((x) => x.toLowerCase() === String(l).toLowerCase());\n    const moveTo = (label, rank, event) => {\n      const a = get().slice();\n      const i = find(label);\n      if (i < 0) return;\n      const it = a.splice(i, 1)[0];\n      const pos = Math.max(0, Math.min(a.length, Number(rank) - 1));\n      a.splice(pos, 0, it);\n      change(\"items\", a, { reason: \"item-press\", event });\n    };\n    apiRef = {\n      moveTo,\n      moveToTop: (label, event) => moveTo(label, 1, event),\n      moveUp: (label, event) => { const i = find(label); if (i > 0) moveTo(label, i, event); },\n      moveDown: (label, event) => { const i = find(label); if (i >= 0 && i < get().length - 1) moveTo(label, i + 2, event); },\n    };\n    return apiRef;\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"group\" }),\n    list: slot({\n      bind: (el, part) => {\n        let dragLabel = null;\n        let focusLabel = null;\n        el.setAttribute(\"role\", \"list\");\n        const render = () => {\n          const items = part.store.get().items;\n          el.replaceChildren();\n          items.forEach((label, i) => {\n            const row = document.createElement(\"div\");\n            row.className = \"sr-item\";\n            row.setAttribute(\"role\", \"listitem\");\n            row.setAttribute(\"tabindex\", \"0\");\n            row.setAttribute(\"draggable\", \"true\");\n            row.setAttribute(\"aria-label\", \"Choice \" + (i + 1) + \": \" + label);\n            row.dataset.label = label;\n            const rank = document.createElement(\"span\");\n            rank.className = \"sr-rank\";\n            rank.textContent = String(i + 1);\n            const name = document.createElement(\"span\");\n            name.className = \"sr-name\";\n            name.textContent = label;\n            const up = document.createElement(\"button\");\n            up.type = \"button\";\n            up.textContent = \"↑\";\n            up.setAttribute(\"aria-label\", \"Move \" + label + \" up\");\n            up.disabled = i === 0;\n            up.addEventListener(\"click\", (e) => { focusLabel = label; apiRef.moveUp(label, e); });\n            const down = document.createElement(\"button\");\n            down.type = \"button\";\n            down.textContent = \"↓\";\n            down.setAttribute(\"aria-label\", \"Move \" + label + \" down\");\n            down.disabled = i === items.length - 1;\n            down.addEventListener(\"click\", (e) => { focusLabel = label; apiRef.moveDown(label, e); });\n            row.append(rank, name, up, down);\n            row.addEventListener(\"keydown\", (e) => {\n              if (e.target !== row) return;\n              if (e.key === \"ArrowUp\") { e.preventDefault(); focusLabel = label; apiRef.moveUp(label, e); }\n              else if (e.key === \"ArrowDown\") { e.preventDefault(); focusLabel = label; apiRef.moveDown(label, e); }\n              else if (e.key === \"Home\") { e.preventDefault(); focusLabel = label; apiRef.moveToTop(label, e); }\n            });\n            row.addEventListener(\"dragstart\", (e) => {\n              dragLabel = label;\n              row.classList.add(\"sr-drag\");\n              if (e.dataTransfer) { e.dataTransfer.effectAllowed = \"move\"; e.dataTransfer.setData(\"text/plain\", label); }\n            });\n            row.addEventListener(\"dragend\", () => { dragLabel = null; row.classList.remove(\"sr-drag\"); });\n            row.addEventListener(\"dragover\", (e) => { e.preventDefault(); row.classList.add(\"sr-over\"); });\n            row.addEventListener(\"dragleave\", () => row.classList.remove(\"sr-over\"));\n            row.addEventListener(\"drop\", (e) => {\n              e.preventDefault();\n              row.classList.remove(\"sr-over\");\n              if (dragLabel && dragLabel !== label) { focusLabel = dragLabel; apiRef.moveTo(dragLabel, i + 1, e); }\n            });\n            el.appendChild(row);\n          });\n          if (focusLabel) {\n            const target = Array.from(el.children).find((c) => c.dataset.label === focusLabel);\n            if (target) target.focus();\n            focusLabel = null;\n          }\n        };\n        render();\n        return part.store.subscribe(render);\n      },\n    }),\n  }),\n  agent: { actions: [\"moveTo\", \"moveToTop\", \"moveUp\", \"moveDown\"] },\n});\nweb.createParts(ranker, {\n  root: \"story-ranker\",\n  list: \"story-ranker-list\",\n});",
+      "html": "<style>\n  story-ranker { display: grid; gap: var(--space-4); max-width: 560px; }\n  story-ranker-hint { color: var(--muted); font-size: var(--text-sm); }\n  story-ranker-list { display: grid; gap: var(--space-2); }\n  .sr-item { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-faint); border-radius: var(--radius-control); cursor: grab; background: transparent; }\n  .sr-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  .sr-item.sr-over { background: var(--tint); }\n  .sr-item.sr-drag { opacity: 0.4; }\n  .sr-rank { font-size: var(--text-lg); font-weight: 300; color: var(--muted); }\n  .sr-name { font-size: var(--text-lg); }\n  .sr-item button { min-width: 44px; min-height: 44px; }\n</style>\n<story-ranker aria-label=\"Bedtime story ranking\">\n  <story-ranker-hint>Drag a story to reorder, or focus one and press the up and down arrow keys. Favourite at the top.</story-ranker-hint>\n  <story-ranker-list></story-ranker-list>\n</story-ranker>"
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 15,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 13,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo",
+      "moveToTop",
+      "moveUp",
+      "moveDown"
+    ],
+    "seconds": 31,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 116680,
+      "output": 3755,
+      "total": 120435
+    },
+    "code": {
+      "scriptChars": 4448,
+      "htmlChars": 1042
+    },
+    "errors": [],
+    "source": {
+      "script": "let apiRef = null;\nlet focusLabel = null;\nlet dragLabel = null;\nconst DEFAULTS = ['The Gruffalo', 'Zog', 'Room on the Broom', 'Stick Man', 'Tiddler'];\nconst ranker = core.definePrimitive({\n  name: 'story-ranker',\n  options: {},\n  state: () => ({ items: DEFAULTS.slice() }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const items = () => context.store.get().items;\n    const moveTo = (label, pos, event) => {\n      const arr = items().slice();\n      const from = arr.indexOf(label);\n      if (from < 0) return;\n      const to = Math.max(0, Math.min(arr.length - 1, Number(pos)));\n      arr.splice(from, 1);\n      arr.splice(to, 0, label);\n      focusLabel = label;\n      change('items', arr, { reason: 'item-press', event });\n    };\n    const api = {\n      moveTo,\n      moveToTop: (label, event) => moveTo(label, 0, event),\n      moveUp: (label, event) => moveTo(label, items().indexOf(label) - 1, event),\n      moveDown: (label, event) => moveTo(label, items().indexOf(label) + 1, event),\n      order: () => items().join(', '),\n      items,\n    };\n    apiRef = api;\n    return api;\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'group' }),\n    hint: slot({}),\n    list: slot({\n      role: 'list',\n      bind: (el, part) => {\n        const render = () => {\n          const items = part.store.get().items;\n          el.textContent = '';\n          items.forEach((label, i) => {\n            const row = document.createElement('div');\n            row.className = 'sr-row';\n            row.setAttribute('role', 'listitem');\n            row.setAttribute('tabindex', '0');\n            row.setAttribute('draggable', 'true');\n            row.setAttribute('aria-label', label + ', position ' + (i + 1) + ' of ' + items.length);\n            row.dataset.label = label;\n            row.innerHTML = '<span class=\"sr-num\"></span><span class=\"sr-name\"></span><span class=\"sr-btns\"></span>';\n            row.querySelector('.sr-num').textContent = String(i + 1);\n            row.querySelector('.sr-name').textContent = label;\n            const btns = row.querySelector('.sr-btns');\n            const mk = (text, aria, fn, disabled) => {\n              const b = document.createElement('button');\n              b.type = 'button';\n              b.textContent = text;\n              b.setAttribute('aria-label', aria + ' ' + label);\n              b.disabled = !!disabled;\n              b.addEventListener('click', (e) => { e.stopPropagation(); fn(e); });\n              btns.appendChild(b);\n            };\n            mk('↑', 'Move up', (e) => apiRef.moveUp(label, e), i === 0);\n            mk('↓', 'Move down', (e) => apiRef.moveDown(label, e), i === items.length - 1);\n            row.addEventListener('keydown', (e) => {\n              if (e.target !== row) return;\n              if (e.key === 'ArrowUp') { e.preventDefault(); apiRef.moveUp(label, e); }\n              else if (e.key === 'ArrowDown') { e.preventDefault(); apiRef.moveDown(label, e); }\n              else if (e.key === 'Home') { e.preventDefault(); apiRef.moveToTop(label, e); }\n            });\n            row.addEventListener('dragstart', (e) => {\n              dragLabel = label;\n              row.classList.add('sr-drag');\n              if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', label); }\n            });\n            row.addEventListener('dragend', () => { dragLabel = null; row.classList.remove('sr-drag'); });\n            row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('sr-over'); });\n            row.addEventListener('dragleave', () => row.classList.remove('sr-over'));\n            row.addEventListener('drop', (e) => {\n              e.preventDefault();\n              row.classList.remove('sr-over');\n              if (dragLabel && dragLabel !== label) apiRef.moveTo(dragLabel, i, e);\n            });\n            el.appendChild(row);\n          });\n          if (focusLabel) {\n            const target = Array.from(el.children).find((c) => c.dataset.label === focusLabel);\n            if (target && el.contains(document.activeElement)) target.focus();\n            focusLabel = null;\n          }\n        };\n        render();\n        return part.store.subscribe(render);\n      },\n    }),\n  }),\n  agent: { actions: ['moveTo', 'moveToTop', 'moveUp', 'moveDown'] },\n});\nweb.createParts(ranker, {\n  root: 'story-ranker',\n  hint: 'story-ranker-hint',\n  list: 'story-ranker-list',\n});",
+      "html": "<style>\n  story-ranker { display: grid; gap: var(--space-3); max-width: 560px; }\n  story-ranker-hint { color: var(--muted); font-size: var(--text-sm); }\n  story-ranker-list { display: grid; gap: var(--space-2); }\n  .sr-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: var(--tint); cursor: grab; font-size: var(--text-lg); }\n  .sr-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  .sr-row.sr-over { border-color: var(--ink); }\n  .sr-row.sr-drag { opacity: 0.4; }\n  .sr-num { width: 2ch; color: var(--muted); font-variant-numeric: tabular-nums; }\n  .sr-name { flex: 1; }\n  .sr-btns { display: flex; gap: var(--space-1); }\n</style>\n<story-ranker aria-label=\"Bedtime story ranking\">\n  <story-ranker-hint>Drag a story, or focus it and press the up and down arrow keys. Top of the list is the favourite.</story-ranker-hint>\n  <story-ranker-list></story-ranker-list>\n</story-ranker>"
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "ui-sdk+docs",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct",
+      "improvisedSnapshot"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 5,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1
+    },
+    "docsReads": [
+      "Drag and Drop",
+      "Lists",
+      "Compose Behaviors",
+      "Focus and Keys"
+    ],
+    "exposedActions": [
+      "moveToTop",
+      "moveToPosition"
+    ],
+    "seconds": 51,
+    "modelCalls": 5,
+    "tokens": {
+      "input": 382445,
+      "output": 5669,
+      "total": 388114
+    },
+    "code": {
+      "scriptChars": 3146,
+      "htmlChars": 2434
+    },
+    "errors": [],
+    "source": {
+      "script": "const STORIES = [\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"]\nconst ranker = core.definePrimitive({\n  name: \"story-ranker\",\n  options: { onOrderChange: \"callback\" },\n  state: () => ({ order: STORIES.slice(), moving: null, focused: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const reorder = core.createReorder(context, {\n      slot: \"item\",\n      key: \"order\",\n      draft: \"moving\",\n      set: (value, details) => change(\"order\", value, details),\n    })\n    const roving = core.createRovingFocus(context, {\n      slot: \"item\",\n      key: \"focused\",\n      move: (event, { from }) => {\n        if (event.ctrlKey || event.metaKey || event.altKey) return undefined\n        const order = context.store.get().order\n        const i = order.indexOf(from.key)\n        if (event.key === \"ArrowDown\") return order[Math.min(order.length - 1, i + 1)]\n        if (event.key === \"ArrowUp\") return order[Math.max(0, i - 1)]\n        if (event.key === \"Home\") return order[0]\n        if (event.key === \"End\") return order[order.length - 1]\n        return undefined\n      },\n    })\n    return {\n      reorder,\n      roving,\n      moveToTop: (title) => reorder.move(String(title), 0),\n      moveToPosition: (title, position) => reorder.move(String(title), Math.max(0, Number(position) - 1)),\n    }\n  },\n  slots: (slot) => ({\n    root: slot({}),\n    top: slot({\n      attrs: () => ({ \"aria-live\": \"polite\" }),\n      bind: (el, part) => {\n        const show = () => { el.textContent = \"Tonight's top pick: \" + part.store.get().order[0] }\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n    hint: slot({}),\n    list: slot({}),\n    item: slot({\n      props: { value: \"string\" },\n      attrs: (state, part) => ({\n        role: \"option\",\n        \"aria-roledescription\": \"sortable story\",\n        \"aria-describedby\": \"story-hint\",\n        \"aria-selected\": String(state.moving?.key === part.key),\n        \"data-grabbed\": state.moving?.key === part.key ? \"\" : undefined,\n        tabindex: part.api.roving.tabIndex(state, part),\n      }),\n      on: {\n        keydown: (event, { el, api, key }) => api.reorder.keydown(event, key) || api.roving.keydown(event, el),\n        pointerdown: (event, { api, key }) => api.reorder.pointerdown(event, key),\n      },\n      bind: (el, part) => {\n        const cleanups = [part.api.roving.bind(el, part), part.api.reorder.bind(el, part)]\n        const paint = () => {\n          const order = part.api.reorder.order(part.store.get())\n          const idx = order.indexOf(part.key)\n          el.style.order = String(idx)\n          const rank = el.querySelector(\".rank\")\n          if (rank) rank.textContent = String(idx + 1)\n        }\n        paint()\n        cleanups.push(part.store.subscribe(paint))\n        return () => cleanups.forEach((c) => c())\n      },\n    }),\n  }),\n  agent: { actions: [\"moveToTop\", \"moveToPosition\"] },\n})\nweb.createParts(ranker, {\n  root: \"story-ranker\",\n  top: \"story-ranker-top\",\n  hint: \"story-ranker-hint\",\n  list: \"story-ranker-list\",\n  item: { tag: \"story-ranker-item\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>\n  story-ranker { display: grid; gap: var(--space-3); max-width: 520px; }\n  story-ranker-hint { color: var(--muted); font-size: var(--text-sm); }\n  story-ranker-top { font-size: var(--text-lg); letter-spacing: -0.01em; }\n  story-ranker-list { display: flex; flex-direction: column; gap: var(--space-2); }\n  story-ranker-item { display: contents; }\n  story-ranker-item button { display: flex; align-items: center; gap: var(--space-3); width: 100%; text-align: left; padding: var(--space-3) var(--space-4); font-size: var(--text-lg); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: var(--tint); color: var(--ink); touch-action: none; user-select: none; cursor: grab; }\n  story-ranker-item button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  story-ranker-item button[data-grabbed] { transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)); position: relative; z-index: 2; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: grabbing; }\n  story-ranker-item .rank { width: 1.6em; color: var(--muted); font-variant-numeric: tabular-nums; }\n  story-ranker-item .grip { margin-left: auto; color: var(--muted); }\n</style>\n<story-ranker aria-label=\"Bedtime story ranking\">\n  <story-ranker-top></story-ranker-top>\n  <story-ranker-hint id=\"story-hint\">Drag a story to rank it, or press Space on one, use the arrow keys, then Space to drop.</story-ranker-hint>\n  <story-ranker-list role=\"listbox\" aria-label=\"Stories, favourite first\" aria-orientation=\"vertical\">\n    <story-ranker-item value=\"The Gruffalo\"><button><span class=\"rank\"></span><span>The Gruffalo</span><span class=\"grip\" aria-hidden=\"true\">⠿</span></button></story-ranker-item>\n    <story-ranker-item value=\"Zog\"><button><span class=\"rank\"></span><span>Zog</span><span class=\"grip\" aria-hidden=\"true\">⠿</span></button></story-ranker-item>\n    <story-ranker-item value=\"Room on the Broom\"><button><span class=\"rank\"></span><span>Room on the Broom</span><span class=\"grip\" aria-hidden=\"true\">⠿</span></button></story-ranker-item>\n    <story-ranker-item value=\"Stick Man\"><button><span class=\"rank\"></span><span>Stick Man</span><span class=\"grip\" aria-hidden=\"true\">⠿</span></button></story-ranker-item>\n    <story-ranker-item value=\"Tiddler\"><button><span class=\"rank\"></span><span>Tiddler</span><span class=\"grip\" aria-hidden=\"true\">⠿</span></button></story-ranker-item>\n  </story-ranker-list>\n</story-ranker>"
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "ui-sdk+docs",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 5,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1
+    },
+    "docsReads": [
+      "Drag and Drop",
+      "Lists",
+      "Compose Behaviors",
+      "Focus and Keys"
+    ],
+    "exposedActions": [
+      "moveToTop",
+      "moveTo"
+    ],
+    "seconds": 58,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 321638,
+      "output": 6801,
+      "total": 328439
+    },
+    "code": {
+      "scriptChars": 3272,
+      "htmlChars": 2430
+    },
+    "errors": [],
+    "source": {
+      "script": "const storyList = core.definePrimitive({\n  name: \"story-list\",\n  options: { onValueChange: \"callback\" },\n  state: () => ({\n    value: [\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"],\n    moving: null,\n    focused: null,\n  }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const reorder = core.createReorder(context, {\n      slot: \"item\",\n      key: \"value\",\n      draft: \"moving\",\n      set: (value, details) => change(\"value\", value, details),\n      label: (key) => key,\n    })\n    const roving = core.createRovingFocus(context, { slot: \"item\", key: \"focused\" })\n    const find = (name) => {\n      const q = String(name).toLowerCase()\n      return context.store.get().value.find((v) => v.toLowerCase() === q) || context.store.get().value.find((v) => v.toLowerCase().includes(q))\n    }\n    return {\n      reorder,\n      roving,\n      moveToTop: (name) => { const k = find(name); if (k) reorder.move(k, 0) },\n      moveTo: (name, position) => { const k = find(name); if (k) reorder.move(k, Math.max(0, Number(position) - 1)) },\n    }\n  },\n  slots: (slot) => ({\n    root: slot({\n      role: \"listbox\",\n      attrs: () => ({ \"aria-roledescription\": \"sortable list\" }),\n      bind: (el, part) => {\n        const sync = () => {\n          const state = part.store.get()\n          if (state.moving) return\n          const order = part.api.reorder.order(state)\n          const nodes = Array.from(el.querySelectorAll(\"story-list-item\"))\n          const sorted = nodes.slice().sort((a, b) => order.indexOf(a.getAttribute(\"value\")) - order.indexOf(b.getAttribute(\"value\")))\n          if (sorted.every((n, i) => n === nodes[i])) return\n          const active = document.activeElement\n          const hadFocus = active && nodes.some((n) => n === active || n.contains(active))\n          sorted.forEach((n) => el.appendChild(n))\n          if (hadFocus && active && active.isConnected && document.activeElement !== active) active.focus()\n        }\n        return part.store.subscribe(sync)\n      },\n    }),\n    item: slot({\n      role: \"option\",\n      props: { value: \"string\" },\n      attrs: (state, part) => ({\n        \"aria-roledescription\": \"sortable item\",\n        \"aria-selected\": String(state.moving?.key === part.key),\n        tabindex: part.api.roving.tabIndex(state, part),\n        \"data-grabbed\": state.moving?.key === part.key ? \"\" : undefined,\n      }),\n      on: {\n        keydown: (event, { el, api, key }) => api.reorder.keydown(event, key) || api.roving.keydown(event, el),\n        pointerdown: (event, { api, key }) => api.reorder.pointerdown(event, key),\n      },\n      bind: (el, part) => {\n        const show = () => {\n          const state = part.store.get()\n          const idx = part.api.reorder.order(state).indexOf(part.key)\n          el.style.order = String(idx)\n          const rank = el.querySelector(\".rank\")\n          if (rank) rank.textContent = String(idx + 1)\n        }\n        show()\n        const cleanups = [part.api.roving.bind(el, part), part.api.reorder.bind(el, part), part.store.subscribe(show)]\n        return () => cleanups.forEach((c) => c())\n      },\n    }),\n  }),\n  agent: { actions: [\"moveToTop\", \"moveTo\"] },\n})\nweb.createParts(storyList, {\n  root: \"story-list\",\n  item: \"story-list-item\",\n})",
+      "html": "<style>\n  story-list { display: flex; flex-direction: column; gap: var(--space-2); max-width: 520px; }\n  story-list-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: var(--tint); cursor: grab; touch-action: none; user-select: none; font-size: var(--text-lg); }\n  story-list-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  story-list-item[data-grabbed] { transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)); position: relative; z-index: 1; box-shadow: 0 8px 24px rgba(0,0,0,0.25); border-color: var(--ink); cursor: grabbing; }\n  story-list-item .rank { width: 2ch; font-weight: 300; font-size: var(--text-lg); color: var(--muted); font-variant-numeric: tabular-nums; }\n  story-list-item .title { flex: 1; }\n  story-list-item .grip { color: var(--muted); letter-spacing: 2px; }\n  story-list-hint { color: var(--muted); font-size: var(--text-sm); display: block; margin-top: var(--space-3); }\n</style>\n<story-list aria-label=\"Bedtime story ranking\" aria-describedby=\"story-help\">\n  <story-list-item value=\"The Gruffalo\" aria-label=\"The Gruffalo\" aria-describedby=\"story-help\"><span class=\"rank\"></span><span class=\"title\">The Gruffalo</span><span class=\"grip\" aria-hidden=\"true\">⋮⋮</span></story-list-item>\n  <story-list-item value=\"Zog\" aria-label=\"Zog\" aria-describedby=\"story-help\"><span class=\"rank\"></span><span class=\"title\">Zog</span><span class=\"grip\" aria-hidden=\"true\">⋮⋮</span></story-list-item>\n  <story-list-item value=\"Room on the Broom\" aria-label=\"Room on the Broom\" aria-describedby=\"story-help\"><span class=\"rank\"></span><span class=\"title\">Room on the Broom</span><span class=\"grip\" aria-hidden=\"true\">⋮⋮</span></story-list-item>\n  <story-list-item value=\"Stick Man\" aria-label=\"Stick Man\" aria-describedby=\"story-help\"><span class=\"rank\"></span><span class=\"title\">Stick Man</span><span class=\"grip\" aria-hidden=\"true\">⋮⋮</span></story-list-item>\n  <story-list-item value=\"Tiddler\" aria-label=\"Tiddler\" aria-describedby=\"story-help\"><span class=\"rank\"></span><span class=\"title\">Tiddler</span><span class=\"grip\" aria-hidden=\"true\">⋮⋮</span></story-list-item>\n</story-list>\n<story-list-hint id=\"story-help\">Drag a story to rank it. Or focus one, press Space, move with the arrow keys, then Space to drop. Esc cancels.</story-list-hint>"
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 15,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 13,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo",
+      "moveToTop",
+      "moveUp",
+      "moveDown"
+    ],
+    "seconds": 24,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 110681,
+      "output": 2629,
+      "total": 113310
+    },
+    "code": {
+      "scriptChars": 4100,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const [order, setOrder] = React.useState([\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"])\n  const [dragging, setDragging] = React.useState(null)\n  const [overItem, setOverItem] = React.useState(null)\n  const [status, setStatus] = React.useState(\"\")\n  const focusRef = React.useRef(null)\n  const itemRefs = React.useRef({})\n\n  React.useEffect(() => {\n    if (focusRef.current && itemRefs.current[focusRef.current]) {\n      itemRefs.current[focusRef.current].focus()\n      focusRef.current = null\n    }\n  }, [order])\n\n  const find = (name) => {\n    const n = String(name).toLowerCase().trim()\n    return order.find((o) => o.toLowerCase() === n) || order.find((o) => o.toLowerCase().includes(n))\n  }\n  const moveTo = (name, position) => {\n    const item = find(name)\n    if (!item) return\n    const target = Math.min(order.length, Math.max(1, Number(position))) - 1\n    const rest = order.filter((o) => o !== item)\n    rest.splice(target, 0, item)\n    setOrder(rest)\n    focusRef.current = item\n    setStatus(item + \" moved to position \" + (target + 1) + \" of \" + order.length)\n  }\n  const moveToTop = (name) => moveTo(name, 1)\n  const moveUp = (name) => { const i = order.indexOf(find(name)); if (i > 0) moveTo(order[i], i) }\n  const moveDown = (name) => { const i = order.indexOf(find(name)); if (i >= 0 && i < order.length - 1) moveTo(order[i], i + 2) }\n\n  useAgentActions(\"Bedtime story ranking\", { moveTo, moveToTop, moveUp, moveDown }, { order })\n\n  const onKeyDown = (e, item, i) => {\n    if (e.key === \"ArrowUp\") { e.preventDefault(); moveUp(item) }\n    else if (e.key === \"ArrowDown\") { e.preventDefault(); moveDown(item) }\n    else if (e.key === \"Home\") { e.preventDefault(); moveToTop(item) }\n    else if (e.key === \"End\") { e.preventDefault(); moveTo(item, order.length) }\n  }\n  const onDrop = (target) => {\n    if (dragging && dragging !== target) moveTo(dragging, order.indexOf(target) + 1)\n    setDragging(null); setOverItem(null)\n  }\n\n  return (\n    <ui.Card className=\"max-w-xl\" role=\"group\" aria-label=\"Bedtime story ranking\">\n      <ui.CardHeader>\n        <ui.CardTitle>Which story tonight?</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\">Drag a story, or focus it and press ↑ ↓ to change its place. Favourite at the top.</p>\n      </ui.CardHeader>\n      <ui.CardContent>\n        <ol className=\"flex flex-col gap-2\" aria-label=\"Stories in order of preference\">\n          {order.map((item, i) => (\n            <li\n              key={item}\n              ref={(el) => { itemRefs.current[item] = el }}\n              tabIndex={0}\n              draggable\n              aria-label={item + \", position \" + (i + 1) + \" of \" + order.length}\n              onKeyDown={(e) => onKeyDown(e, item, i)}\n              onDragStart={() => setDragging(item)}\n              onDragOver={(e) => { e.preventDefault(); setOverItem(item) }}\n              onDragEnd={() => { setDragging(null); setOverItem(null) }}\n              onDrop={() => onDrop(item)}\n              className={cn(\n                \"flex items-center gap-4 rounded-md border bg-background px-4 py-3 cursor-grab outline-none focus-visible:ring-2 focus-visible:ring-primary\",\n                dragging === item && \"opacity-40\",\n                overItem === item && dragging && dragging !== item && \"border-primary bg-muted\"\n              )}\n            >\n              <span className=\"text-2xl font-light w-8 text-muted-foreground\" aria-hidden=\"true\">{i + 1}</span>\n              <span className=\"flex-1 text-xl\">{item}</span>\n              <span className=\"text-muted-foreground\" aria-hidden=\"true\">⋮⋮</span>\n              <ui.Button variant=\"outline\" size=\"sm\" aria-label={\"Move \" + item + \" up\"} disabled={i === 0} onClick={() => moveUp(item)}>↑</ui.Button>\n              <ui.Button variant=\"outline\" size=\"sm\" aria-label={\"Move \" + item + \" down\"} disabled={i === order.length - 1} onClick={() => moveDown(item)}>↓</ui.Button>\n            </li>\n          ))}\n        </ol>\n        <p className=\"sr-only\" aria-live=\"polite\">{status}</p>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 15,
+      "unreachable": 8,
+      "composites": 0,
+      "tabStops": 5,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveToTop",
+      "moveUp",
+      "moveDown",
+      "moveToPosition"
+    ],
+    "seconds": 25,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 111183,
+      "output": 2879,
+      "total": 114062
+    },
+    "code": {
+      "scriptChars": 4032,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const [items, setItems] = React.useState([\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"])\n  const [dragging, setDragging] = React.useState(null)\n  const [over, setOver] = React.useState(null)\n  const [status, setStatus] = React.useState(\"\")\n  const refs = React.useRef({})\n  const focusTitle = React.useRef(null)\n\n  React.useEffect(() => {\n    if (focusTitle.current && refs.current[focusTitle.current]) {\n      refs.current[focusTitle.current].focus()\n    }\n  }, [items])\n\n  const place = (title, target) => {\n    setItems((prev) => {\n      const i = prev.indexOf(title)\n      if (i < 0) return prev\n      const t = Math.max(0, Math.min(prev.length - 1, Math.round(Number(target))))\n      if (t === i) return prev\n      const next = prev.filter((x) => x !== title)\n      next.splice(t, 0, title)\n      return next\n    })\n    setStatus(title + \" moved to position \" + (Math.max(0, Math.min(items.length - 1, Math.round(Number(target)))) + 1))\n  }\n  const moveToTop = (title) => place(title, 0)\n  const moveUp = (title) => place(title, items.indexOf(title) - 1)\n  const moveDown = (title) => place(title, items.indexOf(title) + 1)\n  const moveToPosition = (title, position) => place(title, Number(position) - 1)\n\n  useAgentActions(\"Bedtime story ranking\", { moveToTop, moveUp, moveDown, moveToPosition }, { order: items })\n\n  const onKeyDown = (e, title) => {\n    if (e.key === \"ArrowUp\") { e.preventDefault(); focusTitle.current = title; moveUp(title) }\n    else if (e.key === \"ArrowDown\") { e.preventDefault(); focusTitle.current = title; moveDown(title) }\n    else if (e.key === \"Home\") { e.preventDefault(); focusTitle.current = title; moveToTop(title) }\n  }\n\n  return (\n    <div role=\"group\" aria-label=\"Bedtime story ranking\" className=\"flex flex-col gap-4 max-w-xl\">\n      <p className=\"text-muted-foreground\">Drag a story, or focus it and press the up and down arrow keys. Favourite at the top.</p>\n      <ol className=\"flex flex-col gap-2\" aria-label=\"Stories in order of preference\">\n        {items.map((title, i) => (\n          <li\n            key={title}\n            ref={(el) => { refs.current[title] = el }}\n            tabIndex={0}\n            draggable\n            aria-label={title + \", position \" + (i + 1) + \" of \" + items.length}\n            onKeyDown={(e) => onKeyDown(e, title)}\n            onFocus={() => { focusTitle.current = title }}\n            onDragStart={(e) => { setDragging(title); e.dataTransfer.effectAllowed = \"move\"; e.dataTransfer.setData(\"text/plain\", title) }}\n            onDragOver={(e) => { e.preventDefault(); setOver(title) }}\n            onDragLeave={() => setOver(null)}\n            onDrop={(e) => { e.preventDefault(); if (dragging && dragging !== title) { focusTitle.current = dragging; place(dragging, items.indexOf(title)) } setDragging(null); setOver(null) }}\n            onDragEnd={() => { setDragging(null); setOver(null) }}\n            className={cn(\n              \"flex items-center gap-4 rounded-md border bg-card px-4 py-4 text-xl cursor-grab outline-none focus-visible:ring-2 focus-visible:ring-ring\",\n              dragging === title && \"opacity-40\",\n              over === title && dragging !== title && \"border-primary bg-muted\"\n            )}\n          >\n            <span className=\"w-8 text-2xl font-light text-muted-foreground\">{i + 1}</span>\n            <span className=\"flex-1\">{title}</span>\n            <span aria-hidden=\"true\" className=\"text-muted-foreground\">⋮⋮</span>\n            <ui.Button variant=\"outline\" size=\"sm\" tabIndex={-1} aria-label={\"Move \" + title + \" up\"} disabled={i === 0} onClick={() => { focusTitle.current = title; moveUp(title) }}>↑</ui.Button>\n            <ui.Button variant=\"outline\" size=\"sm\" tabIndex={-1} aria-label={\"Move \" + title + \" down\"} disabled={i === items.length - 1} onClick={() => { focusTitle.current = title; moveDown(title) }}>↓</ui.Button>\n          </li>\n        ))}\n      </ol>\n      <p className=\"text-sm text-muted-foreground\" aria-live=\"polite\">{status}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 2,
+      "unreachable": 1,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "setQuery",
+      "moveActive",
+      "choose",
+      "chooseActive"
+    ],
+    "seconds": 38,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 119844,
+      "output": 4790,
+      "total": 124634
+    },
+    "code": {
+      "scriptChars": 3574,
+      "htmlChars": 1668
+    },
+    "errors": [],
+    "source": {
+      "script": "const RECIPES=[['Shakshuka & flatbreads',30],['Fish pie',60],['Coconut dal',35],['Bean tacos',25],['Sunday roast chicken',100],['Pesto pasta & greens',20],['Mushroom risotto',45],['Homemade pizza night',40],['Tofu stir-fry',25],['Leek & potato soup',40],['Traybake salmon',30],['Veggie chilli',50]].map(r=>({name:r[0],mins:r[1]}));\nlet apiRef=null;\nconst picker=core.definePrimitive({\n name:'recipe-picker',\n options:{},\n state:()=>({query:'',active:0,value:''}),\n api:(context)=>{\n const change=core.createChange(context);\n const st=()=>context.store.get();\n const filtered=()=>{const q=String(st().query||'').trim().toLowerCase();return RECIPES.filter(r=>r.name.toLowerCase().includes(q));};\n const a={\n filtered,\n setQuery:(q,event)=>{change('query',String(q),{reason:'input',event});change('active',0,{reason:'input',event});},\n moveActive:(d,event)=>{const n=filtered().length;if(!n)return;change('active',(st().active+Number(d)+n)%n,{reason:'item-press',event});},\n choose:(name,event)=>{const r=RECIPES.find(x=>x.name.toLowerCase()===String(name).toLowerCase());if(!r)return;change('value',r.name,{reason:'item-press',event});},\n chooseActive:(event)=>{const r=filtered()[st().active];if(r)a.choose(r.name,event);}\n };\n apiRef=a;\n return a;\n },\n slots:(slot)=>({\n root:slot({role:'group'}),\n status:slot({bind:(el,part)=>{\n const show=()=>{const v=part.store.get().value;el.textContent='';const s=document.createElement('span');s.textContent='Saturday dinner: ';el.appendChild(s);const b=document.createElement('strong');b.textContent=v||'not chosen yet';el.appendChild(b);};\n show();return part.store.subscribe(show);}}),\n input:slot({bind:(el,part)=>{\n const inp=el.querySelector('input');\n inp.addEventListener('input',(e)=>apiRef&&apiRef.setQuery(inp.value,e));\n inp.addEventListener('keydown',(e)=>{\n if(!apiRef)return;\n if(e.key==='ArrowDown'){e.preventDefault();apiRef.moveActive(1,e);}\n else if(e.key==='ArrowUp'){e.preventDefault();apiRef.moveActive(-1,e);}\n else if(e.key==='Enter'){e.preventDefault();apiRef.chooseActive(e);}\n else if(e.key==='Escape'){apiRef.setQuery('',e);}\n });\n const sync=()=>{const s=part.store.get();if(inp.value!==s.query)inp.value=s.query;inp.setAttribute('aria-activedescendant','recipe-opt-'+s.active);};\n sync();return part.store.subscribe(sync);}}),\n list:slot({bind:(el,part)=>{\n const render=()=>{\n const s=part.store.get();\n const f=apiRef?apiRef.filtered():RECIPES;\n el.textContent='';\n if(!f.length){const p=document.createElement('p');p.textContent='No recipes match.';el.appendChild(p);return;}\n const ul=document.createElement('ul');ul.id='recipe-listbox';ul.setAttribute('role','listbox');ul.setAttribute('aria-label','Recipes');\n f.forEach((r,i)=>{\n const li=document.createElement('li');li.id='recipe-opt-'+i;li.setAttribute('role','option');\n li.setAttribute('aria-selected',String(r.name===s.value));li.setAttribute('data-active',String(i===s.active));\n const n=document.createElement('span');n.textContent=r.name;const m=document.createElement('small');m.textContent=r.mins+' min';\n li.appendChild(n);li.appendChild(m);\n li.addEventListener('click',(e)=>apiRef&&apiRef.choose(r.name,e));\n ul.appendChild(li);\n });\n el.appendChild(ul);\n const act=ul.querySelector('[data-active=true]');if(act&&act.scrollIntoView)act.scrollIntoView({block:'nearest'});\n };\n render();return part.store.subscribe(render);}})\n }),\n agent:{actions:['setQuery','moveActive','choose','chooseActive']}\n});\nweb.createParts(picker,{root:'recipe-picker',status:'recipe-picker-status',input:'recipe-picker-input',list:'recipe-picker-list'});",
+      "html": "<style>\n recipe-picker{display:grid;gap:var(--space-4);max-width:560px}\n recipe-picker-input input{width:100%;box-sizing:border-box;font:inherit;font-size:var(--text-lg);padding:var(--space-3) var(--space-4);border:1px solid var(--line-faint);border-radius:var(--radius-control);background:transparent;color:var(--ink)}\n recipe-picker-input input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n recipe-picker-list{display:block}\n recipe-picker-list ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:320px;overflow:auto}\n recipe-picker-list li{display:flex;justify-content:space-between;padding:var(--space-3) var(--space-4);border-radius:var(--radius-control);cursor:pointer;color:var(--ink)}\n recipe-picker-list li small{color:var(--muted)}\n recipe-picker-list li[data-active=true]{background:var(--tint)}\n recipe-picker-list li[aria-selected=true] span::after{content:' ✓'}\n recipe-picker-list p{color:var(--muted);margin:0;padding:var(--space-3)}\n recipe-picker-status{font-size:var(--text-md);color:var(--muted)}\n recipe-picker-status strong{color:var(--ink);font-weight:500}\n .hint{font-size:var(--text-sm);color:var(--muted)}\n</style>\n<recipe-picker aria-label=\"Saturday dinner picker\">\n <recipe-picker-status aria-live=\"polite\"></recipe-picker-status>\n <recipe-picker-input><input type=\"text\" role=\"combobox\" aria-label=\"Search recipes\" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"recipe-listbox\" placeholder=\"Type to filter recipes…\" autocomplete=\"off\"></recipe-picker-input>\n <recipe-picker-list></recipe-picker-list>\n <div class=\"hint\">Type to filter · ↑ ↓ to move · Enter to choose</div>\n</recipe-picker>"
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 2,
+      "unreachable": 1,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "setQuery",
+      "next",
+      "previous",
+      "chooseHighlighted",
+      "choose",
+      "clear"
+    ],
+    "seconds": 31,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 116767,
+      "output": 3890,
+      "total": 120657
+    },
+    "code": {
+      "scriptChars": 3506,
+      "htmlChars": 1243
+    },
+    "errors": [],
+    "source": {
+      "script": "const RECIPES=[['Shakshuka & flatbreads',30],['Fish pie',60],['Coconut dal',35],['Bean tacos',25],['Sunday roast chicken',100],['Pesto pasta & greens',20],['Mushroom risotto',45],['Homemade pizza night',40],['Tofu stir-fry',25],['Leek & potato soup',40],['Traybake salmon',30],['Veggie chilli',50]];\nlet ctrl=null;\nconst filtered=(q)=>{q=(q||'').trim().toLowerCase();return RECIPES.filter(r=>!q||r[0].toLowerCase().includes(q))};\nconst picker=core.definePrimitive({\n name:'recipe-picker',\n options:{},\n state:()=>({query:'',active:0,chosen:''}),\n api:(context)=>{\n  const get=()=>context.store.get();\n  const set=(p)=>context.store.set({...get(),...p});\n  const api={\n   setQuery:(q)=>{set({query:String(q),active:0})},\n   next:()=>{const n=filtered(get().query).length;if(n)set({active:(get().active+1)%n})},\n   previous:()=>{const n=filtered(get().query).length;if(n)set({active:(get().active-1+n)%n})},\n   chooseHighlighted:()=>{const l=filtered(get().query);const r=l[get().active];if(r)set({chosen:r[0]})},\n   choose:(name)=>{const r=RECIPES.find(x=>x[0].toLowerCase()===String(name).toLowerCase());if(r)set({chosen:r[0],query:r[0],active:Math.max(0,filtered(r[0]).findIndex(x=>x[0]===r[0]))})},\n   clear:()=>set({chosen:'',query:'',active:0})\n  };\n  ctrl=api;return api;\n },\n slots:(slot)=>({\n  root:slot({role:'group'}),\n  result:slot({bind:(el,part)=>{const show=()=>{const c=part.store.get().chosen;el.textContent=c?('Saturday: '+c):'Saturday: nothing chosen yet'};show();return part.store.subscribe(show)}}),\n  input:slot({bind:(el,part)=>{\n   el.innerHTML='<input id=\"rp-in\" class=\"rp-input\" type=\"text\" role=\"combobox\" aria-label=\"Filter recipes\" aria-expanded=\"true\" aria-controls=\"rp-list\" aria-autocomplete=\"list\" placeholder=\"Start typing, e.g. fish\" autocomplete=\"off\">';\n   const inp=el.querySelector('input');\n   inp.addEventListener('input',()=>ctrl.setQuery(inp.value));\n   inp.addEventListener('keydown',(e)=>{\n    if(e.key==='ArrowDown'){e.preventDefault();ctrl.next()}\n    else if(e.key==='ArrowUp'){e.preventDefault();ctrl.previous()}\n    else if(e.key==='Enter'){e.preventDefault();ctrl.chooseHighlighted()}\n    else if(e.key==='Escape'){e.preventDefault();inp.value='';ctrl.setQuery('')}\n   });\n   const sync=()=>{const s=part.store.get();if(inp.value!==s.query)inp.value=s.query;inp.setAttribute('aria-activedescendant','rp-opt-'+s.active)};\n   sync();return part.store.subscribe(sync)}}),\n  list:slot({bind:(el,part)=>{\n   el.id='rp-list';el.setAttribute('role','listbox');el.setAttribute('aria-label','Recipes');\n   const render=()=>{const s=part.store.get();const l=filtered(s.query);\n    if(!l.length){el.innerHTML='<div class=\"rp-empty\">No recipes match.</div>';return}\n    el.innerHTML=l.map((r,i)=>'<div class=\"rp-opt\" role=\"option\" id=\"rp-opt-'+i+'\" data-name=\"'+r[0].replace(/\"/g,'&quot;')+'\" aria-selected=\"'+(i===s.active)+'\"><span>'+(r[0]===s.chosen?'✓ ':'')+r[0].replace(/&/g,'&amp;')+'</span><span class=\"rp-time\">'+r[1]+' min</span></div>').join('');\n    const a=el.querySelector('[aria-selected=true]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'})};\n   el.addEventListener('click',(e)=>{const o=e.target.closest('.rp-opt');if(o)ctrl.choose(o.getAttribute('data-name'))});\n   render();return part.store.subscribe(render)}})\n }),\n agent:{actions:['setQuery','next','previous','chooseHighlighted','choose','clear']}\n});\nweb.createParts(picker,{root:'recipe-picker',result:'recipe-picker-result',input:'recipe-picker-input',list:'recipe-picker-list'});",
+      "html": "<style>\n recipe-picker{display:grid;gap:var(--space-3);max-width:560px}\n .rp-label{font-size:var(--text-sm);color:var(--muted)}\n .rp-input{width:100%;box-sizing:border-box;font:inherit;font-size:var(--text-lg);padding:var(--space-3) var(--space-4);border:1px solid var(--line-faint);border-radius:var(--radius-control);background:transparent;color:var(--ink)}\n .rp-input:focus{outline:2px solid var(--ink);outline-offset:1px}\n recipe-picker-list{display:block;max-height:300px;overflow:auto;border:1px solid var(--line-faint);border-radius:var(--radius-control)}\n .rp-opt{display:flex;justify-content:space-between;padding:var(--space-3) var(--space-4);font-size:var(--text-md);cursor:pointer}\n .rp-opt[aria-selected=true]{background:var(--tint)}\n .rp-time{color:var(--muted);font-size:var(--text-sm)}\n .rp-empty{padding:var(--space-4);color:var(--muted)}\n recipe-picker-result{font-size:var(--text-lg);font-weight:300}\n</style>\n<recipe-picker aria-label=\"Saturday dinner recipe\">\n <recipe-picker-result aria-live=\"polite\"></recipe-picker-result>\n <label class=\"rp-label\" for=\"rp-in\">Type to filter · ↑ ↓ to move · Enter to choose</label>\n <recipe-picker-input></recipe-picker-input>\n <recipe-picker-list></recipe-picker-list>\n</recipe-picker>"
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "ui-sdk+docs",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 2,
+      "unreachable": 1,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 0
+    },
+    "docsReads": [
+      "Lists",
+      "Text"
+    ],
+    "exposedActions": [
+      "setQuery",
+      "move",
+      "choose",
+      "clear"
+    ],
+    "seconds": 39,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 200444,
+      "output": 4449,
+      "total": 204893
+    },
+    "code": {
+      "scriptChars": 3550,
+      "htmlChars": 1581
+    },
+    "errors": [],
+    "source": {
+      "script": "const RECIPES=[['Shakshuka & flatbreads',30],['Fish pie',60],['Coconut dal',35],['Bean tacos',25],['Sunday roast chicken',100],['Pesto pasta & greens',20],['Mushroom risotto',45],['Homemade pizza night',40],['Tofu stir-fry',25],['Leek & potato soup',40],['Traybake salmon',30],['Veggie chilli',50]];\nconst filt=(q)=>{q=(q||'').trim().toLowerCase();return RECIPES.filter(r=>r[0].toLowerCase().includes(q))};\nconst picker=core.definePrimitive({\n name:'recipe-picker',\n options:{},\n state:()=>({query:'',index:0,chosen:null}),\n api:(context)=>{\n  const patch=(p)=>context.store.set({...context.store.get(),...p});\n  return {\n   setQuery:(q)=>patch({query:String(q??''),index:0}),\n   move:(d)=>{const s=context.store.get();const n=filt(s.query).length;if(!n)return;patch({index:(((s.index+Number(d))%n)+n)%n})},\n   choose:(name)=>{const s=context.store.get();const list=filt(s.query);let r;if(name){const t=String(name).toLowerCase();r=RECIPES.find(x=>x[0].toLowerCase()===t)||RECIPES.find(x=>x[0].toLowerCase().includes(t))}else r=list[s.index];if(r)patch({chosen:r[0]})},\n   clear:()=>patch({query:'',index:0})\n  }\n },\n slots:(slot)=>({\n  root:slot({role:'group'}),\n  search:slot({\n   on:{\n    input:(e,{api})=>{if(e.target&&e.target.tagName==='INPUT')api.setQuery(e.target.value)},\n    keydown:(e,{api})=>{\n     if(e.key==='ArrowDown'){e.preventDefault();api.move(1)}\n     else if(e.key==='ArrowUp'){e.preventDefault();api.move(-1)}\n     else if(e.key==='Enter'){e.preventDefault();api.choose()}\n     else if(e.key==='Escape'){e.preventDefault();api.clear()}\n    }\n   },\n   bind:(el,part)=>{\n    const inp=el.querySelector('input');\n    const sync=()=>{const s=part.store.get();if(inp&&inp.value!==s.query)inp.value=s.query};\n    sync();return part.store.subscribe(sync)\n   }\n  }),\n  list:slot({\n   role:'listbox',\n   attrs:()=>({'aria-label':'Recipes'}),\n   bind:(el,part)=>{\n    const render=()=>{\n     const s=part.store.get();const list=filt(s.query);\n     el.textContent='';\n     const inp=document.querySelector('recipe-picker-search input');\n     if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent='No recipes match';el.appendChild(d);if(inp)inp.removeAttribute('aria-activedescendant');return}\n     list.forEach((r,i)=>{\n      const o=document.createElement('div');o.setAttribute('role','option');o.id='recipe-opt-'+i;\n      o.setAttribute('aria-selected',String(s.chosen===r[0]));\n      if(i===s.index){o.setAttribute('data-highlighted','');if(inp)inp.setAttribute('aria-activedescendant',o.id)}\n      const n=document.createElement('span');n.textContent=r[0];const t=document.createElement('small');t.textContent=r[1]+' min';\n      o.append(n,t);\n      o.addEventListener('pointerdown',(e)=>e.preventDefault());\n      o.addEventListener('click',()=>part.api.choose(r[0]));\n      el.appendChild(o)\n     });\n    };\n    render();return part.store.subscribe(render)\n   }\n  }),\n  result:slot({\n   attrs:()=>({'aria-live':'polite'}),\n   bind:(el,part)=>{\n    const show=()=>{const c=part.store.get().chosen;el.textContent='';const sm=document.createElement('small');sm.textContent='Saturday 28 Nov dinner';el.appendChild(sm);const b=document.createElement('span');b.textContent=c?c:'Nothing chosen yet';if(!c)b.style.color='var(--muted)';el.appendChild(b)};\n    show();return part.store.subscribe(show)\n   }\n  })\n }),\n agent:{actions:['setQuery','move','choose','clear']}\n});\nweb.createParts(picker,{root:'recipe-picker',search:'recipe-picker-search',list:'recipe-picker-list',result:'recipe-picker-result'});",
+      "html": "<style>\nrecipe-picker{display:grid;gap:var(--space-4);max-width:520px}\nrecipe-picker-search input{width:100%;box-sizing:border-box;padding:var(--space-3) var(--space-4);font:inherit;font-size:var(--text-lg);border:1px solid var(--line-faint);border-radius:var(--radius-control);background:transparent;color:var(--ink)}\nrecipe-picker-search input:focus{outline:2px solid var(--ink);outline-offset:2px}\nrecipe-picker-list{display:grid;gap:2px;max-height:300px;overflow:auto}\nrecipe-picker-list [role=option]{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius-control);cursor:pointer;font-size:var(--text-md);color:var(--ink)}\nrecipe-picker-list [role=option] small{color:var(--muted)}\nrecipe-picker-list [role=option][data-highlighted]{background:var(--tint)}\nrecipe-picker-list [role=option][aria-selected=true]{font-weight:600}\nrecipe-picker-list .empty{padding:var(--space-3) var(--space-4);color:var(--muted)}\nrecipe-picker-result{font-size:var(--text-lg);color:var(--ink)}\nrecipe-picker-result small{display:block;color:var(--muted);font-size:var(--text-sm)}\n</style>\n<recipe-picker aria-label=\"Saturday dinner picker\">\n<recipe-picker-result></recipe-picker-result>\n<recipe-picker-search><input type=\"text\" role=\"combobox\" aria-label=\"Filter recipes\" aria-controls=\"recipe-list\" aria-expanded=\"true\" aria-autocomplete=\"list\" placeholder=\"Type to filter, ↑ ↓ to move, Enter to choose\" autocomplete=\"off\"></recipe-picker-search>\n<recipe-picker-list id=\"recipe-list\"></recipe-picker-list>\n</recipe-picker>"
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "ui-sdk+docs",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 2,
+      "unreachable": 1,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 0
+    },
+    "docsReads": [
+      "Lists",
+      "Text"
+    ],
+    "exposedActions": [
+      "setQuery",
+      "move",
+      "choose",
+      "confirm",
+      "clear"
+    ],
+    "seconds": 39,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 202340,
+      "output": 4769,
+      "total": 207109
+    },
+    "code": {
+      "scriptChars": 4140,
+      "htmlChars": 1732
+    },
+    "errors": [],
+    "source": {
+      "script": "const RECIPES = [\n ['Shakshuka & flatbreads',30],['Fish pie',60],['Coconut dal',35],['Bean tacos',25],\n ['Sunday roast chicken',100],['Pesto pasta & greens',20],['Mushroom risotto',45],\n ['Homemade pizza night',40],['Tofu stir-fry',25],['Leek & potato soup',40],\n ['Traybake salmon',30],['Veggie chilli',50]\n];\nconst matches = (q) => {\n const words = q.toLowerCase().split(/\\s+/).filter(Boolean);\n return RECIPES.filter(([n]) => words.every((w) => n.toLowerCase().includes(w)));\n};\nconst picker = core.definePrimitive({\n name: 'recipe-picker',\n options: {},\n state: () => ({ query: '', active: 0, value: null }),\n api: (context) => {\n const get = () => context.store.get();\n const patch = (p) => context.store.set({ ...get(), ...p });\n return {\n setQuery: (q) => patch({ query: String(q), active: 0 }),\n move: (d) => {\n const n = matches(get().query).length;\n if (!n) return;\n patch({ active: (get().active + Number(d) + n) % n });\n },\n highlight: (i) => patch({ active: Number(i) }),\n choose: (name) => {\n const hit = RECIPES.find(([n]) => n.toLowerCase() === String(name).toLowerCase());\n if (hit) patch({ value: hit[0] });\n },\n confirm: () => {\n const list = matches(get().query);\n const item = list[Math.min(get().active, list.length - 1)];\n if (item) patch({ value: item[0] });\n },\n clear: () => patch({ query: '', active: 0 }),\n };\n },\n slots: (slot) => ({\n root: slot({\n role: 'group',\n on: {\n input: (event, { api }) => { if (event.target && event.target.tagName === 'INPUT') api.setQuery(event.target.value); },\n keydown: (event, { api }) => {\n if (event.key === 'ArrowDown') { event.preventDefault(); api.move(1); }\n else if (event.key === 'ArrowUp') { event.preventDefault(); api.move(-1); }\n else if (event.key === 'Enter') { event.preventDefault(); api.confirm(); }\n else if (event.key === 'Escape') { event.preventDefault(); api.clear(); }\n },\n },\n bind: (el, part) => {\n const input = el.querySelector('input');\n const sync = () => {\n const s = part.store.get();\n if (input && input.value !== s.query) input.value = s.query;\n const list = matches(s.query);\n const item = list[Math.min(s.active, list.length - 1)];\n if (input) {\n if (item) input.setAttribute('aria-activedescendant', 'recipe-opt-' + RECIPES.findIndex((r) => r[0] === item[0]));\n else input.removeAttribute('aria-activedescendant');\n }\n };\n sync();\n return part.store.subscribe(sync);\n },\n }),\n list: slot({\n bind: (el, part) => {\n const render = () => {\n const s = part.store.get();\n const list = matches(s.query);\n const act = Math.min(s.active, list.length - 1);\n el.textContent = '';\n if (!list.length) {\n const d = document.createElement('div');\n d.className = 'empty';\n d.textContent = 'No recipes match “' + s.query + '”';\n el.appendChild(d);\n return;\n }\n list.forEach(([name, mins], i) => {\n const o = document.createElement('div');\n o.setAttribute('role', 'option');\n o.id = 'recipe-opt-' + RECIPES.findIndex((r) => r[0] === name);\n o.setAttribute('aria-selected', String(s.value === name));\n if (i === act) { o.setAttribute('data-highlighted', ''); }\n const a = document.createElement('span'); a.textContent = name;\n const b = document.createElement('small'); b.textContent = mins + ' min';\n o.append(a, b);\n o.addEventListener('mousedown', (e) => e.preventDefault());\n o.addEventListener('mousemove', () => { if (part.store.get().active !== i) part.api.highlight(i); });\n o.addEventListener('click', () => part.api.choose(name));\n el.appendChild(o);\n if (i === act && el.scrollTo) { const top = o.offsetTop - el.offsetTop; if (top < el.scrollTop || top + o.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = Math.max(0, top - 40); }\n });\n };\n render();\n return part.store.subscribe(render);\n },\n }),\n result: slot({\n bind: (el, part) => {\n const show = () => {\n const v = part.store.get().value;\n el.textContent = v ? 'Saturday’s dinner: ' + v : 'Saturday’s dinner: not chosen yet';\n };\n show();\n return part.store.subscribe(show);\n },\n }),\n }),\n agent: { actions: ['setQuery', 'move', 'confirm', 'choose', 'clear'] },\n});\nweb.createParts(picker, {\n root: 'recipe-picker',\n list: 'recipe-picker-list',\n result: 'recipe-picker-result',\n});",
+      "html": "<style>\n recipe-picker { display:grid; gap:var(--space-3); max-width:640px; }\n recipe-picker input { width:100%; box-sizing:border-box; padding:var(--space-3) var(--space-4); font:inherit; font-size:var(--text-lg); border:1px solid var(--line-faint); border-radius:var(--radius-control); background:transparent; color:var(--ink); }\n recipe-picker input:focus { outline:2px solid var(--ink); outline-offset:2px; }\n recipe-picker-list { display:grid; gap:2px; max-height:340px; overflow:auto; }\n recipe-picker-list [role=option] { display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) var(--space-4); border-radius:var(--radius-control); cursor:pointer; font-size:var(--text-md); color:var(--ink); }\n recipe-picker-list [role=option] small { color:var(--muted); }\n recipe-picker-list [data-highlighted] { background:var(--tint); }\n recipe-picker-list [aria-selected=true] { font-weight:600; }\n recipe-picker-list .empty { color:var(--muted); padding:var(--space-3) var(--space-4); }\n recipe-picker-result { font-size:var(--text-lg); color:var(--ink); min-height:1.6em; }\n recipe-picker-hint { font-size:var(--text-sm); color:var(--muted); }\n</style>\n<recipe-picker aria-label=\"Saturday dinner picker\">\n <recipe-picker-result role=\"status\" aria-live=\"polite\"></recipe-picker-result>\n <input type=\"text\" role=\"combobox\" aria-label=\"Filter recipes\" aria-controls=\"recipe-options\" aria-autocomplete=\"list\" aria-expanded=\"true\" placeholder=\"Type to filter recipes…\" autocomplete=\"off\">\n <recipe-picker-list id=\"recipe-options\" role=\"listbox\" aria-label=\"Recipes\"></recipe-picker-list>\n <recipe-picker-hint>Type to filter · ↑ ↓ to move · Enter to choose · Esc to clear</recipe-picker-hint>\n</recipe-picker>"
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 2,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 2,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "filter",
+      "select",
+      "clear"
+    ],
+    "seconds": 29,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 116258,
+      "output": 3849,
+      "total": 120107
+    },
+    "code": {
+      "scriptChars": 5651,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const recipes = [\n    { name: 'Shakshuka & flatbreads', mins: 30 },\n    { name: 'Fish pie', mins: 60 },\n    { name: 'Coconut dal', mins: 35 },\n    { name: 'Bean tacos', mins: 25 },\n    { name: 'Sunday roast chicken', mins: 100 },\n    { name: 'Pesto pasta & greens', mins: 20 },\n    { name: 'Mushroom risotto', mins: 45 },\n    { name: 'Homemade pizza night', mins: 40 },\n    { name: 'Tofu stir-fry', mins: 25 },\n    { name: 'Leek & potato soup', mins: 40 },\n    { name: 'Traybake salmon', mins: 30 },\n    { name: 'Veggie chilli', mins: 50 },\n  ]\n  const [query, setQuery] = React.useState('')\n  const [open, setOpen] = React.useState(false)\n  const [active, setActive] = React.useState(0)\n  const [chosen, setChosen] = React.useState(null)\n  const listRef = React.useRef(null)\n\n  const q = query.trim().toLowerCase()\n  const filtered = recipes.filter((r) => r.name.toLowerCase().includes(q))\n  const safeActive = Math.min(active, Math.max(filtered.length - 1, 0))\n\n  const choose = (r) => {\n    setChosen(r)\n    setQuery(r.name)\n    setOpen(false)\n  }\n  const filter = (text) => {\n    setQuery(String(text))\n    setActive(0)\n    setOpen(true)\n  }\n  const select = (name) => {\n    const r = recipes.find((x) => x.name.toLowerCase() === String(name).toLowerCase())\n    if (r) choose(r)\n  }\n  const clear = () => {\n    setChosen(null)\n    setQuery('')\n    setActive(0)\n  }\n  useAgentActions('Saturday dinner picker', { filter, select, clear }, {\n    query,\n    chosen: chosen ? chosen.name : null,\n    matches: filtered.map((r) => r.name),\n  })\n\n  React.useEffect(() => {\n    const el = document.getElementById('recipe-opt-' + safeActive)\n    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' })\n  }, [safeActive, open])\n\n  const onKeyDown = (e) => {\n    if (e.key === 'ArrowDown') {\n      e.preventDefault()\n      if (!open) { setOpen(true); return }\n      setActive((safeActive + 1) % Math.max(filtered.length, 1))\n    } else if (e.key === 'ArrowUp') {\n      e.preventDefault()\n      if (!open) { setOpen(true); return }\n      setActive((safeActive - 1 + filtered.length) % Math.max(filtered.length, 1))\n    } else if (e.key === 'Home' && open) {\n      e.preventDefault(); setActive(0)\n    } else if (e.key === 'End' && open) {\n      e.preventDefault(); setActive(Math.max(filtered.length - 1, 0))\n    } else if (e.key === 'Enter') {\n      if (open && filtered[safeActive]) {\n        e.preventDefault()\n        choose(filtered[safeActive])\n      }\n    } else if (e.key === 'Escape') {\n      setOpen(false)\n    }\n  }\n\n  return (\n    <ui.Card className=\"w-full max-w-xl\" role=\"group\" aria-label=\"Saturday dinner picker\">\n      <ui.CardHeader>\n        <ui.CardTitle>Saturday's dinner</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\">Type to filter, use ↑ ↓ to move, Enter to choose.</p>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-4\">\n        <div className=\"relative\">\n          <ui.Label htmlFor=\"recipe-search\" className=\"mb-2 block\">Recipe</ui.Label>\n          <ui.Input\n            id=\"recipe-search\"\n            role=\"combobox\"\n            aria-label=\"Recipe search\"\n            aria-expanded={open}\n            aria-controls=\"recipe-listbox\"\n            aria-autocomplete=\"list\"\n            aria-activedescendant={open && filtered.length ? 'recipe-opt-' + safeActive : undefined}\n            autoComplete=\"off\"\n            placeholder=\"Search the recipe book…\"\n            value={query}\n            onChange={(e) => filter(e.target.value)}\n            onFocus={() => setOpen(true)}\n            onBlur={() => setOpen(false)}\n            onKeyDown={onKeyDown}\n          />\n          {open && (\n            <ul\n              id=\"recipe-listbox\"\n              role=\"listbox\"\n              aria-label=\"Recipes\"\n              ref={listRef}\n              className=\"absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-md border bg-background shadow-md\"\n            >\n              {filtered.length === 0 && (\n                <li role=\"option\" aria-selected=\"false\" aria-disabled=\"true\" className=\"px-3 py-2 text-sm text-muted-foreground\">No recipes match</li>\n              )}\n              {filtered.map((r, i) => (\n                <li\n                  key={r.name}\n                  id={'recipe-opt-' + i}\n                  role=\"option\"\n                  aria-selected={i === safeActive}\n                  onMouseDown={(e) => e.preventDefault()}\n                  onMouseEnter={() => setActive(i)}\n                  onClick={() => choose(r)}\n                  className={cn('flex cursor-pointer items-center justify-between px-3 py-2 text-base', i === safeActive ? 'bg-muted' : '')}\n                >\n                  <span>{r.name}</span>\n                  <span className=\"text-sm text-muted-foreground\">{r.mins} min</span>\n                </li>\n              ))}\n            </ul>\n          )}\n        </div>\n        <div aria-live=\"polite\" className=\"min-h-[5rem] rounded-md border p-4\">\n          {chosen ? (\n            <div className=\"flex items-center justify-between gap-4\">\n              <div>\n                <p className=\"text-sm text-muted-foreground\">Saturday dinner</p>\n                <p className=\"text-3xl font-light tracking-tight\">{chosen.name}</p>\n                <p className=\"text-sm text-muted-foreground\">{chosen.mins} minutes</p>\n              </div>\n              <ui.Button variant=\"outline\" aria-label=\"Change recipe\" onClick={clear}>Change</ui.Button>\n            </div>\n          ) : (\n            <p className=\"text-muted-foreground\">Nothing chosen yet.</p>\n          )}\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 2,
+      "serious": 2,
+      "ids": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 2,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 2,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "filter",
+      "choose",
+      "clear"
+    ],
+    "seconds": 26,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 114571,
+      "output": 3203,
+      "total": 117774
+    },
+    "code": {
+      "scriptChars": 5750,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const RECIPES = [\n  { name: 'Shakshuka & flatbreads', mins: 30 },\n  { name: 'Fish pie', mins: 60 },\n  { name: 'Coconut dal', mins: 35 },\n  { name: 'Bean tacos', mins: 25 },\n  { name: 'Sunday roast chicken', mins: 100 },\n  { name: 'Pesto pasta & greens', mins: 20 },\n  { name: 'Mushroom risotto', mins: 45 },\n  { name: 'Homemade pizza night', mins: 40 },\n  { name: 'Tofu stir-fry', mins: 25 },\n  { name: 'Leek & potato soup', mins: 40 },\n  { name: 'Traybake salmon', mins: 30 },\n  { name: 'Veggie chilli', mins: 50 },\n];\n\nfunction App() {\n  const [query, setQuery] = React.useState('');\n  const [open, setOpen] = React.useState(false);\n  const [active, setActive] = React.useState(0);\n  const [selected, setSelected] = React.useState('');\n  const inputRef = React.useRef(null);\n\n  const results = RECIPES.filter((r) => r.name.toLowerCase().includes(query.trim().toLowerCase()));\n  const safeActive = Math.min(active, Math.max(results.length - 1, 0));\n\n  const choose = (name) => {\n    const found = RECIPES.find((r) => r.name.toLowerCase() === String(name).toLowerCase());\n    if (!found) return;\n    setSelected(found.name);\n    setQuery(found.name);\n    setOpen(false);\n  };\n  const filter = (text) => { setQuery(String(text)); setActive(0); setOpen(true); };\n  const clear = () => { setSelected(''); setQuery(''); setActive(0); setOpen(false); if (inputRef.current) inputRef.current.focus(); };\n\n  useAgentActions(\"Saturday dinner picker\", { filter, choose, clear }, { query, selected, matches: results.map((r) => r.name) });\n\n  const onKeyDown = (e) => {\n    if (e.key === 'ArrowDown') {\n      e.preventDefault();\n      if (!open) { setOpen(true); return; }\n      setActive((safeActive + 1) % Math.max(results.length, 1));\n    } else if (e.key === 'ArrowUp') {\n      e.preventDefault();\n      if (!open) { setOpen(true); return; }\n      setActive((safeActive - 1 + results.length) % Math.max(results.length, 1));\n    } else if (e.key === 'Enter') {\n      if (open && results[safeActive]) { e.preventDefault(); choose(results[safeActive].name); }\n    } else if (e.key === 'Escape') {\n      setOpen(false);\n    } else if (e.key === 'Home' && open) {\n      e.preventDefault(); setActive(0);\n    } else if (e.key === 'End' && open) {\n      e.preventDefault(); setActive(Math.max(results.length - 1, 0));\n    }\n  };\n\n  const listId = 'dinner-listbox';\n  return (\n    <ui.Card className=\"w-full max-w-xl\" role=\"group\" aria-label=\"Saturday dinner picker\">\n      <ui.CardHeader>\n        <ui.CardTitle>Saturday dinner</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\">Type to filter, use ↑ ↓ to move, Enter to choose.</p>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-4\">\n        <div className=\"relative\">\n          <label htmlFor=\"dinner-input\" className=\"text-sm font-medium\">Recipe</label>\n          <input\n            id=\"dinner-input\"\n            ref={inputRef}\n            role=\"combobox\"\n            aria-label=\"Search recipes\"\n            aria-expanded={open}\n            aria-controls={listId}\n            aria-autocomplete=\"list\"\n            aria-activedescendant={open && results[safeActive] ? 'dinner-opt-' + safeActive : undefined}\n            autoComplete=\"off\"\n            placeholder=\"Search the recipe book…\"\n            value={query}\n            onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); if (selected) setSelected(''); }}\n            onFocus={() => setOpen(true)}\n            onBlur={() => setTimeout(() => setOpen(false), 120)}\n            onKeyDown={onKeyDown}\n            className=\"mt-1 w-full rounded-md border bg-background px-3 py-3 text-lg outline-none focus-visible:ring-2 focus-visible:ring-primary\"\n          />\n          {open && (\n            <ul\n              id={listId}\n              role=\"listbox\"\n              aria-label=\"Matching recipes\"\n              className=\"absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-background shadow-md\"\n            >\n              {results.length === 0 && (\n                <li role=\"option\" aria-disabled=\"true\" aria-selected=\"false\" className=\"px-3 py-3 text-muted-foreground\">No recipes match</li>\n              )}\n              {results.map((r, i) => (\n                <li\n                  key={r.name}\n                  id={'dinner-opt-' + i}\n                  role=\"option\"\n                  aria-selected={i === safeActive}\n                  onMouseDown={(e) => { e.preventDefault(); choose(r.name); }}\n                  onMouseEnter={() => setActive(i)}\n                  className={cn('flex cursor-pointer items-center justify-between px-3 py-3 text-lg', i === safeActive ? 'bg-muted' : '')}\n                >\n                  <span>{r.name}</span>\n                  <span className=\"text-sm text-muted-foreground\">{r.mins} min</span>\n                </li>\n              ))}\n            </ul>\n          )}\n        </div>\n        <div aria-live=\"polite\" className=\"min-h-16 rounded-md bg-muted p-4\">\n          {selected ? (\n            <div className=\"flex items-center justify-between gap-4\">\n              <div>\n                <p className=\"text-sm text-muted-foreground\">Saturday's dinner</p>\n                <p className=\"text-3xl font-light tracking-tight\">{selected}</p>\n                <p className=\"text-sm text-muted-foreground\">{RECIPES.find((r) => r.name === selected).mins} min to cook</p>\n              </div>\n              <ui.Button variant=\"outline\" onClick={clear} aria-label=\"Clear choice\">Change</ui.Button>\n            </div>\n          ) : (\n            <p className=\"text-muted-foreground\">Nothing chosen yet · {results.length} recipe{results.length === 1 ? '' : 's'} showing</p>\n          )}\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  );\n}\n",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "aria-required-children"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct",
+      "improvisedSnapshot"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 21,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "toggle",
+      "setOut"
+    ],
+    "seconds": 39,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 122710,
+      "output": 5080,
+      "total": 127790
+    },
+    "code": {
+      "scriptChars": 2503,
+      "htmlChars": 3344
+    },
+    "errors": [],
+    "source": {
+      "script": "const grid = core.definePrimitive({\n  name: \"meal-grid\",\n  state: () => ({ marks: {} }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const set = (day, meal, on, event) => {\n      const key = day + \"|\" + meal;\n      const next = Object.assign({}, context.store.get().marks);\n      if (on) next[key] = true; else delete next[key];\n      change(\"marks\", next, { reason: \"item-press\", event });\n    };\n    return {\n      toggle: (day, meal, event) => set(day, meal, !context.store.get().marks[day + \"|\" + meal], event),\n      setOut: (day, meal, on, event) => set(day, meal, on !== false, event),\n    };\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"grid\" }),\n    cell: slot({\n      props: { day: \"string\", meal: \"string\" },\n      press: ({ api, props }, event) => api.toggle(props.day, props.meal, event),\n      bind: (el, part) => {\n        const day = el.getAttribute(\"day\");\n        const meal = el.getAttribute(\"meal\");\n        const btn = () => el.querySelector(\"button\");\n        const show = () => {\n          const b = btn();\n          if (!b) return;\n          const on = !!part.store.get().marks[day + \"|\" + meal];\n          b.setAttribute(\"aria-pressed\", on ? \"true\" : \"false\");\n          b.textContent = on ? \"Eating out\" : \"\";\n        };\n        show();\n        const b0 = btn();\n        if (b0) b0.tabIndex = (day === \"Monday\" && meal === \"Breakfast\") ? 0 : -1;\n        const onKey = (e) => {\n          const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];\n          if (!d) return;\n          e.preventDefault();\n          const cells = Array.from(el.parentElement.querySelectorAll(\"meal-grid-cell\"));\n          const i = cells.indexOf(el);\n          const r = Math.floor(i / 3) + d[0];\n          const c = (i % 3) + d[1];\n          if (r < 0 || r > 6 || c < 0 || c > 2) return;\n          const nb = cells[r * 3 + c].querySelector(\"button\");\n          cells.forEach((x) => { const bb = x.querySelector(\"button\"); if (bb) bb.tabIndex = -1; });\n          if (nb) { nb.tabIndex = 0; nb.focus(); }\n        };\n        el.addEventListener(\"keydown\", onKey);\n        const unsub = part.store.subscribe(show);\n        return () => { el.removeEventListener(\"keydown\", onKey); if (typeof unsub === \"function\") unsub(); };\n      },\n    }),\n  }),\n  agent: { actions: [\"toggle\", \"setOut\"] },\n});\nweb.createParts(grid, {\n  root: \"meal-grid\",\n  cell: { tag: \"meal-grid-cell\", target: web.wrappedButton, display: \"contents\" },\n});",
+      "html": "<style>\nmeal-grid{display:grid;grid-template-columns:100px repeat(3,1fr);gap:var(--space-2);align-items:stretch}\nmeal-grid .h{font-size:var(--text-sm);color:var(--muted);padding:var(--space-2);align-self:end}\nmeal-grid .d{font-size:var(--text-md);display:flex;align-items:center;padding:var(--space-2)}\nmeal-grid-cell{display:contents}\nmeal-grid-cell button{min-height:52px;border:1px solid var(--line-faint);border-radius:var(--radius-control);background:transparent;color:var(--muted);font-size:var(--text-sm);cursor:pointer}\nmeal-grid-cell button[aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:600}\nmeal-grid-cell button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n</style>\n<meal-grid aria-label=\"Week meal planner\">\n<div class=\"h\"></div><div class=\"h\">Breakfast</div><div class=\"h\">Lunch</div><div class=\"h\">Dinner</div>\n<div class=\"d\">Monday</div><meal-grid-cell day=\"Monday\" meal=\"Breakfast\"><button aria-label=\"Monday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Monday\" meal=\"Lunch\"><button aria-label=\"Monday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Monday\" meal=\"Dinner\"><button aria-label=\"Monday Dinner\"></button></meal-grid-cell>\n<div class=\"d\">Tuesday</div><meal-grid-cell day=\"Tuesday\" meal=\"Breakfast\"><button aria-label=\"Tuesday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Tuesday\" meal=\"Lunch\"><button aria-label=\"Tuesday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Tuesday\" meal=\"Dinner\"><button aria-label=\"Tuesday Dinner\"></button></meal-grid-cell>\n<div class=\"d\">Wednesday</div><meal-grid-cell day=\"Wednesday\" meal=\"Breakfast\"><button aria-label=\"Wednesday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Wednesday\" meal=\"Lunch\"><button aria-label=\"Wednesday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Wednesday\" meal=\"Dinner\"><button aria-label=\"Wednesday Dinner\"></button></meal-grid-cell>\n<div class=\"d\">Thursday</div><meal-grid-cell day=\"Thursday\" meal=\"Breakfast\"><button aria-label=\"Thursday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Thursday\" meal=\"Lunch\"><button aria-label=\"Thursday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Thursday\" meal=\"Dinner\"><button aria-label=\"Thursday Dinner\"></button></meal-grid-cell>\n<div class=\"d\">Friday</div><meal-grid-cell day=\"Friday\" meal=\"Breakfast\"><button aria-label=\"Friday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Friday\" meal=\"Lunch\"><button aria-label=\"Friday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Friday\" meal=\"Dinner\"><button aria-label=\"Friday Dinner\"></button></meal-grid-cell>\n<div class=\"d\">Saturday</div><meal-grid-cell day=\"Saturday\" meal=\"Breakfast\"><button aria-label=\"Saturday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Saturday\" meal=\"Lunch\"><button aria-label=\"Saturday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Saturday\" meal=\"Dinner\"><button aria-label=\"Saturday Dinner\"></button></meal-grid-cell>\n<div class=\"d\">Sunday</div><meal-grid-cell day=\"Sunday\" meal=\"Breakfast\"><button aria-label=\"Sunday Breakfast\"></button></meal-grid-cell><meal-grid-cell day=\"Sunday\" meal=\"Lunch\"><button aria-label=\"Sunday Lunch\"></button></meal-grid-cell><meal-grid-cell day=\"Sunday\" meal=\"Dinner\"><button aria-label=\"Sunday Dinner\"></button></meal-grid-cell>\n</meal-grid>"
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 0
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "move",
+      "toggleCurrent",
+      "toggle",
+      "setEatingOut"
+    ],
+    "seconds": 29,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 115724,
+      "output": 3531,
+      "total": 119255
+    },
+    "code": {
+      "scriptChars": 3372,
+      "htmlChars": 1106
+    },
+    "errors": [],
+    "source": {
+      "script": "const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];\nconst MEALS=['Breakfast','Lunch','Dinner'];\nconst key=(r,c)=>r+'-'+c;\nconst idx=(list,v)=>{ if(typeof v==='number') return v; const s=String(v).toLowerCase(); return list.findIndex(x=>x.toLowerCase()===s||x.toLowerCase().startsWith(s)); };\nconst planner = core.definePrimitive({\n name:'week-planner',\n options:{},\n state:()=>({ value:{ row:0, col:0, out:{} } }),\n api:(context)=>{\n  const change=core.createChange(context);\n  const cur=()=>context.store.get().value;\n  const put=(v,event)=>change('value',v,{reason:'item-press',event});\n  return {\n   move:(dir,event)=>{ const v=cur(); let {row,col}=v; const d=String(dir).toLowerCase();\n    if(d==='up'||d==='arrowup') row=Math.max(0,row-1);\n    if(d==='down'||d==='arrowdown') row=Math.min(6,row+1);\n    if(d==='left'||d==='arrowleft') col=Math.max(0,col-1);\n    if(d==='right'||d==='arrowright') col=Math.min(2,col+1);\n    put({...v,row,col},event); },\n   toggleCurrent:(event)=>{ const v=cur(); const k=key(v.row,v.col); const out={...v.out}; if(out[k]) delete out[k]; else out[k]=true; put({...v,out},event); },\n   toggle:(day,meal,event)=>{ const r=idx(DAYS,day), c=idx(MEALS,meal); if(r<0||c<0) return; const v=cur(); const k=key(r,c); const out={...v.out}; if(out[k]) delete out[k]; else out[k]=true; put({row:r,col:c,out},event); },\n   setEatingOut:(day,meal,value,event)=>{ const r=idx(DAYS,day), c=idx(MEALS,meal); if(r<0||c<0) return; const v=cur(); const k=key(r,c); const out={...v.out}; if(value===false||value==='false') delete out[k]; else out[k]=true; put({row:r,col:c,out},event); }\n  };\n },\n slots:(slot)=>({\n  root:slot({}),\n  grid:slot({\n   role:'grid',\n   bind:(el,part)=>{\n    el.setAttribute('role','grid');\n    el.setAttribute('aria-label','Meals this week');\n    el.tabIndex=0;\n    const render=()=>{\n     const v=part.store.get().value;\n     let h='<div role=\"row\" style=\"display:contents\"><div></div>'+MEALS.map(m=>'<div class=\"wp-head\" role=\"columnheader\">'+m+'</div>').join('')+'</div>';\n     DAYS.forEach((d,r)=>{\n      h+='<div role=\"row\" style=\"display:contents\"><div class=\"wp-day\" role=\"rowheader\">'+d+'</div>';\n      MEALS.forEach((m,c)=>{\n       const out=!!v.out[key(r,c)]; const act=(v.row===r&&v.col===c);\n       h+='<div class=\"wp-cell\" role=\"gridcell\" data-r=\"'+r+'\" data-c=\"'+c+'\" data-out=\"'+out+'\" data-active=\"'+act+'\" aria-selected=\"'+out+'\" aria-label=\"'+d+' '+m+(out?', eating out':'')+'\">'+(out?'Eating out':'')+'</div>';\n      });\n      h+='</div>';\n     });\n     el.innerHTML=h;\n    };\n    render();\n    const unsub=part.store.subscribe(render);\n    const onKey=(e)=>{\n     const api=part.api;\n     if(e.key.indexOf('Arrow')===0){ e.preventDefault(); api.move(e.key,e); }\n     else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); api.toggleCurrent(e); }\n    };\n    const onClick=(e)=>{ const c=e.target.closest('.wp-cell'); if(!c) return; part.api.toggle(Number(c.dataset.r),Number(c.dataset.c),e); el.focus(); };\n    el.addEventListener('keydown',onKey);\n    el.addEventListener('click',onClick);\n    return ()=>{ unsub&&unsub(); el.removeEventListener('keydown',onKey); el.removeEventListener('click',onClick); };\n   }\n  })\n }),\n agent:{ actions:['move','toggleCurrent','toggle','setEatingOut'] }\n});\nweb.createParts(planner,{ root:'week-planner', grid:'week-planner-grid' });",
+      "html": "<style>\n week-planner { display:block; }\n week-planner-grid { display:grid; grid-template-columns: auto repeat(3, 1fr); gap: var(--space-2); outline:none; }\n .wp-head { font-size: var(--text-sm); color: var(--muted); padding: var(--space-2); text-align:center; }\n .wp-day { font-size: var(--text-md); padding: var(--space-2) var(--space-3) var(--space-2) 0; align-self:center; }\n .wp-cell { border:1px solid var(--line-faint); border-radius: var(--radius-control); padding: var(--space-3); min-height: 44px; display:flex; align-items:center; justify-content:center; font-size: var(--text-sm); color: var(--muted); cursor:pointer; user-select:none; }\n .wp-cell[data-out='true'] { background: var(--tint); color: var(--ink); font-weight:600; }\n .wp-cell[data-active='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }\n .wp-hint { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--muted); }\n</style>\n<week-planner aria-label=\"Week planner\">\n <week-planner-grid></week-planner-grid>\n <div class=\"wp-hint\">Arrow keys move. Enter or Space toggles 'eating out'.</div>\n</week-planner>"
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "ui-sdk+docs",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 0,
+      "ids": [
+        "empty-table-header"
+      ]
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1
+    },
+    "docsReads": [
+      "Focus and Keys"
+    ],
+    "exposedActions": [
+      "toggle",
+      "setOut",
+      "clear"
+    ],
+    "seconds": 42,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 184232,
+      "output": 5677,
+      "total": 189909
+    },
+    "code": {
+      "scriptChars": 2695,
+      "htmlChars": 4486
+    },
+    "errors": [],
+    "source": {
+      "script": "const planner = core.definePrimitive({\n  name: \"meal-planner\",\n  options: {},\n  state: () => ({ active: null, out: [] }),\n  api: (context) => {\n    const key = (day, meal) => {\n      const d = [\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"].indexOf(String(day).toLowerCase());\n      const m = [\"breakfast\",\"lunch\",\"dinner\"].indexOf(String(meal).toLowerCase());\n      return d < 0 || m < 0 ? null : d + \":\" + m;\n    };\n    const setId = (id, on) => {\n      const out = context.store.get().out;\n      const has = out.includes(id);\n      if (on === has) return;\n      context.store.set({ out: on ? [...out, id] : out.filter((x) => x !== id) });\n    };\n    return {\n      grid: core.createGridFocus(context, { key: \"active\", rows: () => 7, cols: () => 3 }),\n      toggleId: (id) => setId(id, !context.store.get().out.includes(id)),\n      toggle: (day, meal) => { const k = key(day, meal); if (k) setId(k, !context.store.get().out.includes(k)); },\n      setOut: (day, meal, on) => { const k = key(day, meal); if (k) setId(k, on !== false); },\n      clear: () => context.store.set({ out: [] }),\n    };\n  },\n  slots: (slot) => ({\n    root: slot({}),\n    cell: slot({\n      props: { cid: \"string\", row: \"number\", col: \"number\", day: \"string\", meal: \"string\" },\n      attrs: (state, { props, api }) => {\n        const out = state.out.includes(props.cid);\n        return {\n          role: \"gridcell\",\n          tabindex: api.grid.tabIndex(state, props),\n          \"aria-label\": props.day + \" \" + props.meal + (out ? \", eating out\" : \"\"),\n          \"aria-selected\": out ? \"true\" : \"false\",\n          \"data-out\": out ? \"\" : undefined,\n          \"data-active\": api.grid.isActive(state, props) ? \"\" : undefined,\n        };\n      },\n      on: {\n        keydown: (event, { api, props }) => {\n          if (event.key === \"Enter\" || event.key === \" \") {\n            event.preventDefault();\n            api.toggleId(props.cid);\n            return;\n          }\n          api.grid.keydown(event);\n        },\n        pointerdown: (event, { api, props }) => api.grid.focus(props, { reason: \"item-press\", event }),\n        click: (event, { api, props }) => api.toggleId(props.cid),\n      },\n      bind: (el, part) => {\n        const unbindGrid = part.api.grid.bind(el, part.props);\n        const show = () => { el.textContent = part.store.get().out.includes(part.props.cid) ? \"Eating out\" : \"\"; };\n        show();\n        const unsub = part.store.subscribe(show);\n        return () => { unbindGrid && unbindGrid(); unsub && unsub(); };\n      },\n    }),\n  }),\n  agent: { actions: [\"toggle\", \"setOut\", \"clear\"] },\n});\nweb.createParts(planner, { root: \"meal-planner\", cell: \"meal-planner-cell\" });",
+      "html": "<style>\n  meal-planner { display: grid; gap: var(--space-3); }\n  meal-planner-hint { color: var(--muted); font-size: var(--text-sm); }\n  .mp-row { display: grid; grid-template-columns: 7.5rem repeat(3, 1fr); gap: var(--space-2); align-items: stretch; }\n  .mp-head { color: var(--muted); font-size: var(--text-sm); letter-spacing: 0.04em; text-transform: uppercase; padding: var(--space-1) var(--space-2); }\n  .mp-day { display: flex; align-items: center; padding: var(--space-2); font-size: var(--text-md); }\n  meal-planner-cell { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border: 1px solid var(--line-faint); border-radius: var(--radius-control); font-size: var(--text-sm); cursor: pointer; user-select: none; }\n  meal-planner-cell:hover { background: var(--tint); }\n  meal-planner-cell[data-active] { outline: 2px solid var(--ink); outline-offset: 1px; }\n  meal-planner-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }\n  meal-planner-cell[data-out] { background: var(--ink); color: var(--paper, #fff); border-color: var(--ink); }\n</style>\n<meal-planner aria-label=\"Weekly meal planner\">\n  <meal-planner-hint>Arrow keys move between cells. Enter or Space marks a meal as eating out.</meal-planner-hint>\n  <div role=\"grid\" aria-label=\"Meals Monday to Sunday\" style=\"display:grid;gap:var(--space-2)\">\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-head\" role=\"columnheader\"></div><div class=\"mp-head\" role=\"columnheader\">Breakfast</div><div class=\"mp-head\" role=\"columnheader\">Lunch</div><div class=\"mp-head\" role=\"columnheader\">Dinner</div></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Monday</div><meal-planner-cell id=\"c-0-0\" cid=\"0:0\" row=\"0\" col=\"0\" day=\"Monday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-0-1\" cid=\"0:1\" row=\"0\" col=\"1\" day=\"Monday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-0-2\" cid=\"0:2\" row=\"0\" col=\"2\" day=\"Monday\" meal=\"Dinner\"></meal-planner-cell></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Tuesday</div><meal-planner-cell id=\"c-1-0\" cid=\"1:0\" row=\"1\" col=\"0\" day=\"Tuesday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-1-1\" cid=\"1:1\" row=\"1\" col=\"1\" day=\"Tuesday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-1-2\" cid=\"1:2\" row=\"1\" col=\"2\" day=\"Tuesday\" meal=\"Dinner\"></meal-planner-cell></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Wednesday</div><meal-planner-cell id=\"c-2-0\" cid=\"2:0\" row=\"2\" col=\"0\" day=\"Wednesday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-2-1\" cid=\"2:1\" row=\"2\" col=\"1\" day=\"Wednesday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-2-2\" cid=\"2:2\" row=\"2\" col=\"2\" day=\"Wednesday\" meal=\"Dinner\"></meal-planner-cell></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Thursday</div><meal-planner-cell id=\"c-3-0\" cid=\"3:0\" row=\"3\" col=\"0\" day=\"Thursday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-3-1\" cid=\"3:1\" row=\"3\" col=\"1\" day=\"Thursday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-3-2\" cid=\"3:2\" row=\"3\" col=\"2\" day=\"Thursday\" meal=\"Dinner\"></meal-planner-cell></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Friday</div><meal-planner-cell id=\"c-4-0\" cid=\"4:0\" row=\"4\" col=\"0\" day=\"Friday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-4-1\" cid=\"4:1\" row=\"4\" col=\"1\" day=\"Friday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-4-2\" cid=\"4:2\" row=\"4\" col=\"2\" day=\"Friday\" meal=\"Dinner\"></meal-planner-cell></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Saturday</div><meal-planner-cell id=\"c-5-0\" cid=\"5:0\" row=\"5\" col=\"0\" day=\"Saturday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-5-1\" cid=\"5:1\" row=\"5\" col=\"1\" day=\"Saturday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-5-2\" cid=\"5:2\" row=\"5\" col=\"2\" day=\"Saturday\" meal=\"Dinner\"></meal-planner-cell></div>\n    <div class=\"mp-row\" role=\"row\"><div class=\"mp-day\" role=\"rowheader\">Sunday</div><meal-planner-cell id=\"c-6-0\" cid=\"6:0\" row=\"6\" col=\"0\" day=\"Sunday\" meal=\"Breakfast\"></meal-planner-cell><meal-planner-cell id=\"c-6-1\" cid=\"6:1\" row=\"6\" col=\"1\" day=\"Sunday\" meal=\"Lunch\"></meal-planner-cell><meal-planner-cell id=\"c-6-2\" cid=\"6:2\" row=\"6\" col=\"2\" day=\"Sunday\" meal=\"Dinner\"></meal-planner-cell></div>\n  </div>\n</meal-planner>"
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "ui-sdk+docs",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "aria-required-children"
+      ]
+    },
+    "toolCalls": [
+      "readUiSdkDocs",
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct",
+      "improvisedSnapshot"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1
+    },
+    "docsReads": [
+      "Focus and Keys"
+    ],
+    "exposedActions": [
+      "toggle",
+      "setOut"
+    ],
+    "seconds": 45,
+    "modelCalls": 5,
+    "tokens": {
+      "input": 223949,
+      "output": 5767,
+      "total": 229716
+    },
+    "code": {
+      "scriptChars": 2472,
+      "htmlChars": 3713
+    },
+    "errors": [],
+    "source": {
+      "script": "const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']\nconst MEALS = ['Breakfast','Lunch','Dinner']\nconst keyOf = (day, meal) => {\n  const r = DAYS.findIndex((d) => d.toLowerCase() === String(day).toLowerCase())\n  const c = MEALS.findIndex((m) => m.toLowerCase() === String(meal).toLowerCase())\n  return r < 0 || c < 0 ? null : r + ':' + c\n}\nconst planner = core.definePrimitive({\n  name: 'week-grid',\n  state: () => ({ active: null, out: [] }),\n  api: (context) => {\n    const setKey = (key, on) => {\n      if (!key) return\n      const cur = context.store.get().out\n      const has = cur.includes(key)\n      const want = on === undefined ? !has : !!on\n      if (want === has) return\n      context.store.set({ out: want ? [...cur, key] : cur.filter((k) => k !== key) })\n    }\n    return {\n      grid: core.createGridFocus(context, { key: 'active', rows: () => 7, cols: () => 3 }),\n      toggle: (day, meal) => setKey(keyOf(day, meal)),\n      setOut: (day, meal, value) => setKey(keyOf(day, meal), value === undefined ? true : value === true || value === 'true'),\n      toggleCell: (key) => setKey(key),\n    }\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'grid' }),\n    row: slot({ role: 'row' }),\n    cell: slot({\n      props: { id: 'string', row: 'number', col: 'number', day: 'string', meal: 'string' },\n      attrs: (state, { props, api }) => {\n        const out = state.out.includes(props.id)\n        return {\n          role: 'gridcell',\n          tabindex: api.grid.tabIndex(state, props),\n          'aria-label': props.day + ' ' + props.meal.toLowerCase() + (out ? ', eating out' : ''),\n          'aria-selected': out ? 'true' : 'false',\n          'data-out': out ? '' : undefined,\n          'data-active': api.grid.isActive(state, props) ? '' : undefined,\n        }\n      },\n      on: {\n        keydown: (event, { api, props }) => {\n          if (event.key === 'Enter' || event.key === ' ') {\n            event.preventDefault()\n            api.toggleCell(props.id)\n            return\n          }\n          api.grid.keydown(event)\n        },\n        pointerdown: (event, { api, props }) => api.grid.focus(props, { reason: 'item-press', event }),\n      },\n      press: ({ api, props }) => api.toggleCell(props.id),\n      bind: (el, part) => part.api.grid.bind(el, part.props),\n    }),\n  }),\n  agent: { actions: ['toggle', 'setOut'] },\n})\nweb.createParts(planner, { root: 'week-grid', row: 'week-grid-row', cell: 'week-grid-cell' })",
+      "html": "<style>\n  week-grid { display: grid; gap: var(--space-2); max-width: 720px; }\n  week-grid-row { display: grid; grid-template-columns: 110px repeat(3, 1fr); gap: var(--space-2); align-items: stretch; }\n  .wg-head { font-size: var(--text-sm); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: var(--space-1) var(--space-2); }\n  .wg-day { font-size: var(--text-md); display: flex; align-items: center; padding: 0 var(--space-2); }\n  week-grid-cell { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--line-faint); border-radius: var(--radius-control); font-size: var(--text-sm); color: var(--ink); cursor: pointer; user-select: none; }\n  week-grid-cell:hover { background: var(--tint); }\n  week-grid-cell[data-out] { background: var(--ink); color: #fff; }\n  week-grid-cell[data-out]::after { content: 'Eating out'; }\n  week-grid-cell[data-active], week-grid-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  .wg-hint { font-size: var(--text-sm); color: var(--muted); margin: 0; }\n</style>\n<week-grid aria-label=\"Week meal planner\">\n  <week-grid-row><span class=\"wg-head\"></span><span class=\"wg-head\">Breakfast</span><span class=\"wg-head\">Lunch</span><span class=\"wg-head\">Dinner</span></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Monday</span><week-grid-cell id=\"0:0\" row=\"0\" col=\"0\" day=\"Monday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"0:1\" row=\"0\" col=\"1\" day=\"Monday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"0:2\" row=\"0\" col=\"2\" day=\"Monday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Tuesday</span><week-grid-cell id=\"1:0\" row=\"1\" col=\"0\" day=\"Tuesday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"1:1\" row=\"1\" col=\"1\" day=\"Tuesday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"1:2\" row=\"1\" col=\"2\" day=\"Tuesday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Wednesday</span><week-grid-cell id=\"2:0\" row=\"2\" col=\"0\" day=\"Wednesday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"2:1\" row=\"2\" col=\"1\" day=\"Wednesday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"2:2\" row=\"2\" col=\"2\" day=\"Wednesday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Thursday</span><week-grid-cell id=\"3:0\" row=\"3\" col=\"0\" day=\"Thursday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"3:1\" row=\"3\" col=\"1\" day=\"Thursday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"3:2\" row=\"3\" col=\"2\" day=\"Thursday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Friday</span><week-grid-cell id=\"4:0\" row=\"4\" col=\"0\" day=\"Friday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"4:1\" row=\"4\" col=\"1\" day=\"Friday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"4:2\" row=\"4\" col=\"2\" day=\"Friday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Saturday</span><week-grid-cell id=\"5:0\" row=\"5\" col=\"0\" day=\"Saturday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"5:1\" row=\"5\" col=\"1\" day=\"Saturday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"5:2\" row=\"5\" col=\"2\" day=\"Saturday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <week-grid-row><span class=\"wg-day\">Sunday</span><week-grid-cell id=\"6:0\" row=\"6\" col=\"0\" day=\"Sunday\" meal=\"Breakfast\"></week-grid-cell><week-grid-cell id=\"6:1\" row=\"6\" col=\"1\" day=\"Sunday\" meal=\"Lunch\"></week-grid-cell><week-grid-cell id=\"6:2\" row=\"6\" col=\"2\" day=\"Sunday\" meal=\"Dinner\"></week-grid-cell></week-grid-row>\n  <p class=\"wg-hint\">Arrow keys move. Enter or Space marks a meal as eating out.</p>\n</week-grid>"
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 0,
+      "ids": [
+        "empty-table-header"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "toggle",
+      "markEatingOut",
+      "clearCell",
+      "clearAll"
+    ],
+    "seconds": 26,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 112796,
+      "output": 3162,
+      "total": 115958
+    },
+    "code": {
+      "scriptChars": 4444,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']\n  const meals = ['Breakfast','Lunch','Dinner']\n  const [out, setOut] = React.useState({})\n  const [pos, setPos] = React.useState({ r: 0, c: 0 })\n  const cellRefs = React.useRef({})\n  const key = (d, m) => days[d] + '-' + meals[m]\n\n  const findDay = (name) => {\n    const n = String(name).toLowerCase().slice(0, 3)\n    return days.findIndex((d) => d.toLowerCase().slice(0, 3) === n)\n  }\n  const findMeal = (name) => {\n    const n = String(name).toLowerCase()\n    return meals.findIndex((m) => m.toLowerCase() === n)\n  }\n  const toggleIdx = (d, m) => setOut((o) => ({ ...o, [key(d, m)]: !o[key(d, m)] }))\n  const setIdx = (d, m, v) => setOut((o) => ({ ...o, [key(d, m)]: v }))\n\n  const toggle = (day, meal) => {\n    const d = findDay(day), m = findMeal(meal)\n    if (d >= 0 && m >= 0) toggleIdx(d, m)\n  }\n  const markEatingOut = (day, meal) => {\n    const d = findDay(day), m = findMeal(meal)\n    if (d >= 0 && m >= 0) setIdx(d, m, true)\n  }\n  const clearCell = (day, meal) => {\n    const d = findDay(day), m = findMeal(meal)\n    if (d >= 0 && m >= 0) setIdx(d, m, false)\n  }\n  const clearAll = () => setOut({})\n\n  const count = Object.values(out).filter(Boolean).length\n  useAgentActions('Week planner', { toggle, markEatingOut, clearCell, clearAll }, { eatingOut: Object.keys(out).filter((k) => out[k]), focused: key(pos.r, pos.c) })\n\n  const focusCell = (r, c) => {\n    setPos({ r, c })\n    const el = cellRefs.current[r + '-' + c]\n    if (el) el.focus()\n  }\n  const onKeyDown = (e, r, c) => {\n    let nr = r, nc = c\n    if (e.key === 'ArrowRight') nc = Math.min(meals.length - 1, c + 1)\n    else if (e.key === 'ArrowLeft') nc = Math.max(0, c - 1)\n    else if (e.key === 'ArrowDown') nr = Math.min(days.length - 1, r + 1)\n    else if (e.key === 'ArrowUp') nr = Math.max(0, r - 1)\n    else if (e.key === 'Enter' || e.key === ' ') {\n      e.preventDefault()\n      toggleIdx(r, c)\n      return\n    } else return\n    e.preventDefault()\n    focusCell(nr, nc)\n  }\n\n  return (\n    <ui.Card className=\"max-w-3xl\" role=\"group\" aria-label=\"Week planner\">\n      <ui.CardHeader>\n        <ui.CardTitle>Week planner</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\">Arrow keys to move, Enter or Space to mark eating out.</p>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-4\">\n        <div role=\"grid\" aria-label=\"Meals for the week\" aria-rowcount={days.length + 1} aria-colcount={meals.length + 1} className=\"flex flex-col gap-2\">\n          <div role=\"row\" className=\"grid grid-cols-4 gap-2\">\n            <div role=\"columnheader\" className=\"p-2\"></div>\n            {meals.map((m) => (\n              <div key={m} role=\"columnheader\" className=\"p-2 text-sm font-medium text-muted-foreground\">{m}</div>\n            ))}\n          </div>\n          {days.map((d, r) => (\n            <div key={d} role=\"row\" className=\"grid grid-cols-4 gap-2 items-stretch\">\n              <div role=\"rowheader\" className=\"p-2 flex items-center text-sm font-medium\">{d}</div>\n              {meals.map((m, c) => {\n                const on = !!out[key(r, c)]\n                return (\n                  <div\n                    key={m}\n                    role=\"gridcell\"\n                    ref={(el) => { cellRefs.current[r + '-' + c] = el }}\n                    tabIndex={pos.r === r && pos.c === c ? 0 : -1}\n                    aria-selected={on}\n                    aria-label={d + ' ' + m + (on ? ', eating out' : ', at home')}\n                    onKeyDown={(e) => onKeyDown(e, r, c)}\n                    onFocus={() => setPos({ r, c })}\n                    onClick={() => { setPos({ r, c }); toggleIdx(r, c) }}\n                    className={cn(\n                      'rounded-md border p-3 min-h-12 flex items-center justify-center text-sm cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',\n                      on ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted/40 text-muted-foreground'\n                    )}\n                  >\n                    {on ? 'Eating out' : '·'}\n                  </div>\n                )\n              })}\n            </div>\n          ))}\n        </div>\n        <p className=\"text-sm text-muted-foreground\" aria-live=\"polite\">{count} meal{count === 1 ? '' : 's'} eating out this week</p>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 2,
+      "serious": 1,
+      "ids": [
+        "aria-allowed-attr",
+        "empty-table-header"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "markEatingOut",
+      "toggle",
+      "clearAll"
+    ],
+    "seconds": 25,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 111053,
+      "output": 2834,
+      "total": 113887
+    },
+    "code": {
+      "scriptChars": 4024,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']\n  const meals = ['Breakfast','Lunch','Dinner']\n  const [out, setOut] = React.useState({})\n  const [pos, setPos] = React.useState({ r: 0, c: 0 })\n  const refs = React.useRef({})\n  const k = (r, c) => r + '-' + c\n  const toggleAt = (r, c) => setOut((o) => ({ ...o, [k(r, c)]: !o[k(r, c)] }))\n  const idx = (list, v) => list.findIndex((x) => x.toLowerCase() === String(v).toLowerCase())\n  const markEatingOut = (day, meal, value) => {\n    const r = idx(days, day), c = idx(meals, meal)\n    if (r < 0 || c < 0) return\n    setOut((o) => ({ ...o, [k(r, c)]: value === undefined ? true : !!value }))\n    setPos({ r, c })\n  }\n  const toggle = (day, meal) => {\n    const r = idx(days, day), c = idx(meals, meal)\n    if (r < 0 || c < 0) return\n    toggleAt(r, c)\n  }\n  const clearAll = () => setOut({})\n  const eatingOut = days.flatMap((d, r) => meals.filter((m, c) => out[k(r, c)]).map((m) => d + ' ' + m))\n  useAgentActions('Eating out planner', { markEatingOut, toggle, clearAll }, { eatingOut })\n\n  const move = (e, r, c) => {\n    let nr = r, nc = c\n    if (e.key === 'ArrowRight') nc = Math.min(meals.length - 1, c + 1)\n    else if (e.key === 'ArrowLeft') nc = Math.max(0, c - 1)\n    else if (e.key === 'ArrowDown') nr = Math.min(days.length - 1, r + 1)\n    else if (e.key === 'ArrowUp') nr = Math.max(0, r - 1)\n    else if (e.key === 'Home') nc = 0\n    else if (e.key === 'End') nc = meals.length - 1\n    else return\n    e.preventDefault()\n    setPos({ r: nr, c: nc })\n    const el = refs.current[k(nr, nc)]\n    if (el) el.focus()\n  }\n\n  return (\n    <ui.Card className=\"w-full\" role=\"group\" aria-label=\"Eating out planner\">\n      <ui.CardHeader>\n        <ui.CardTitle>Eating out this week</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\">Arrow keys to move. Enter or Space marks a meal as eating out.</p>\n      </ui.CardHeader>\n      <ui.CardContent>\n        <div role=\"grid\" aria-label=\"Week planner, Monday to Sunday by meal\" className=\"grid gap-2\" style={{ gridTemplateColumns: '8rem repeat(3, minmax(0, 1fr))' }}>\n          <div role=\"row\" style={{ display: 'contents' }}>\n            <div role=\"columnheader\" />\n            {meals.map((m) => (\n              <div key={m} role=\"columnheader\" className=\"text-sm font-medium text-muted-foreground text-center\">{m}</div>\n            ))}\n          </div>\n          {days.map((d, r) => (\n            <div key={d} role=\"row\" style={{ display: 'contents' }}>\n              <div role=\"rowheader\" className=\"flex items-center text-sm font-medium\">{d}</div>\n              {meals.map((m, c) => {\n                const on = !!out[k(r, c)]\n                return (\n                  <button\n                    key={m}\n                    role=\"gridcell\"\n                    type=\"button\"\n                    ref={(el) => { refs.current[k(r, c)] = el }}\n                    tabIndex={pos.r === r && pos.c === c ? 0 : -1}\n                    aria-label={d + ' ' + m + (on ? ', eating out' : ', at home')}\n                    aria-pressed={on}\n                    onFocus={() => setPos({ r, c })}\n                    onKeyDown={(e) => move(e, r, c)}\n                    onClick={() => { setPos({ r, c }); toggleAt(r, c) }}\n                    className={cn(\n                      'h-12 rounded-md border text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',\n                      on ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted/40 text-muted-foreground hover:bg-muted'\n                    )}\n                  >\n                    {on ? 'Eating out' : '·'}\n                  </button>\n                )\n              })}\n            </div>\n          ))}\n        </div>\n        <p className=\"mt-4 text-sm text-muted-foreground\" aria-live=\"polite\">\n          {eatingOut.length ? 'Eating out: ' + eatingOut.join(', ') : 'Everything at home so far.'}\n        </p>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  }
+]
