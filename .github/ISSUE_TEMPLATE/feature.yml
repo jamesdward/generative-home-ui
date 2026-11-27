@@ -1,0 +1,25 @@
+name: Idea
+description: A module, integration or behaviour you'd like the display to have
+labels: [idea]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: The moment
+      description: What's happening at home when you'd want this? (e.g. "Sunday evening, planning the week's dinners")
+    validations:
+      required: true
+  - type: textarea
+    id: screen
+    attributes:
+      label: What should the screen do?
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change is it?
+      options:
+        - New module or block
+        - New integration (calendar, photos, …)
+        - Agent behaviour
+        - Layout or design system
+        - Something else

@@ -1,0 +1,33 @@
+/*
+ * Home's only change to UI SDK's look: the docs are sized for a laptop at
+ * arm's length; a wall display is read from across the room. Same tokens,
+ * scaled up. Loaded after tokens.css so it wins the cascade.
+ */
+@scope ([data-example]) {
+  :scope,
+  [data-color-scheme] {
+    --space-1: 5px;
+    --space-2: 10px;
+    --space-3: 14px;
+    --space-4: 20px;
+    --space-6: 28px;
+    --space-8: 40px;
+
+    --size-sm: 36px;
+    --size: 44px;
+    --size-lg: 52px;
+    --size-item: 44px;
+    --size-icon: 18px;
+
+    --text-xs: 13px;
+    --text-sm: 15px;
+    --text-md: 17px;
+    --text-lg: 20px;
+    --leading: 24px;
+
+    --radius-row: 8px;
+    --radius-control: 10px;
+    --radius-surface: 12px;
+    --radius-popup: 14px;
+  }
+}

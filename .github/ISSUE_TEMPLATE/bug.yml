@@ -1,0 +1,37 @@
+name: Bug
+description: Something on the display doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you asked or tapped, and what the screen did.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the view (e.g. `/?view=meals`) and the exact request if the agent was involved.
+  - type: input
+    id: model
+    attributes:
+      label: Model (if the agent was involved)
+      placeholder: e.g. anthropic/claude-sonnet-5.5, ollama/qwen3:14b, none
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 149 on a Raspberry Pi 5, 27" touchscreen
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I've removed real household data (names, events, photos) from this report.
+          required: true

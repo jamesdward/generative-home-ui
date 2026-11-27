@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+will follow [Semantic Versioning](https://semver.org/) from 1.0. For the
+reasoning behind changes, see [`docs/experiments`](docs/experiments/README.md).
+
+## [Unreleased]
+
+### Added
+
+- Composition engine: layout schema, validator, four templates, registry, presets, history and Back.
+- Ten household modules: calendar, weather, shopping, meals, tasks, checklist, itinerary, note, photos, clock (sample data).
+- General-purpose `blocks` module: about 30 UI SDK components plus chart, maths and steps.
+- Agent: AI SDK 7 route with browser-run tools, and the UI SDK agent bridge (`snapshot` / `query` / `act`).
+- WebMCP registration of app tools and UI SDK tools.
+- No-model fast path for predictable requests, the idle photo frame, and kiosk URL parameters.
+- UI SDK's example styles (vendored), scaled for wall displays.
+- Open-source project setup: Apache-2.0 licence, contributing guide, security policy, CI, unit tests.

@@ -1,0 +1,12 @@
+# Vendored, kept byte-for-byte with upstream
+src/styles/ui-sdk
+# Product writing; formatted by hand
+docs
+*.md
+# Generated / dependencies
+.next
+node_modules
+package-lock.json
+next-env.d.ts
+LICENSE
+NOTICE

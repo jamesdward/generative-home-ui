@@ -1,0 +1,20 @@
+name: Experiment
+description: A question worth answering by building something (see docs/experiments)
+labels: [experiment]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: One question, ideally tied to a section of docs/VISION.md.
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: Smallest thing we could build to answer it
+  - type: textarea
+    id: measure
+    attributes:
+      label: How will we know?
+      description: What result would make us keep it, change it, or drop it?
