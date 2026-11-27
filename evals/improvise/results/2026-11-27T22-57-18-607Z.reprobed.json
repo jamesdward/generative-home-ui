@@ -1,0 +1,410 @@
+[
+  {
+    "prompt": "board",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct",
+      "improvisedSnapshot"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 21,
+    "modelCalls": 5,
+    "tokens": {
+      "input": 161183,
+      "output": 2160,
+      "total": 163343
+    },
+    "code": {
+      "scriptChars": 2151,
+      "htmlChars": 1443
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLUMNS = { iris: \"Iris\", theo: \"Theo\", unassigned: \"Unassigned\" }\nconst board = core.definePrimitive({\n  name: \"chore-board\",\n  state: () => ({ lists: { iris: [], theo: [], unassigned: [\"Feed the cat\", \"Tidy toys\", \"Water plants\", \"Set the table\"] }, moving: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const transfer = core.createTransfer(context, {\n      key: \"lists\", draft: \"moving\",\n      order: () => Object.keys(COLUMNS),\n      listLabel: (list) => COLUMNS[list],\n      set: (value, details) => change(\"lists\", value, details),\n    })\n    return { transfer, moveTo: (item, list) => transfer.move(String(item), String(list), 0) }\n  },\n  slots: (slot) => ({\n    root: slot({\n      bind: (el, part) => {\n        const place = () => {\n          const lists = part.api.transfer.lists(part.store.get())\n          const focused = document.activeElement\n          for (const [list, keys] of Object.entries(lists)) {\n            const column = el.querySelector('[data-cards=\"' + list + '\"]')\n            for (const key of keys) {\n              const card = el.querySelector('chore-board-item[value=\"' + CSS.escape(key) + '\"]')\n              if (card) column.appendChild(card)\n            }\n          }\n          if (focused && focused !== document.activeElement) focused.focus()\n        }\n        place()\n        return part.store.subscribe(place)\n      },\n    }),\n    list: slot({\n      props: { value: \"string\" },\n      bind: (el, part) => part.api.transfer.bindList(el, part.key),\n    }),\n    item: slot({\n      props: { value: \"string\" },\n      attrs: (state, part) => ({ \"aria-pressed\": String(part.api.transfer.moving(state, part.key)) }),\n      on: {\n        keydown: (event, { api, key }) => api.transfer.keydown(event, key),\n        pointerdown: (event, { api, key }) => api.transfer.pointerdown(event, key),\n      },\n      bind: (el, part) => part.api.transfer.bindItem(el, part.key),\n    }),\n  }),\n  agent: { actions: [\"moveTo\"] },\n})\nweb.createParts(board, {\n  root: \"chore-board\",\n  list: \"chore-board-list\",\n  item: { tag: \"chore-board-item\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>\n  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }\n  chore-board-list { display: block; padding: var(--space-3); border: 1px solid var(--line-faint); border-radius: var(--radius-control); min-height: 14rem; }\n  chore-board-list h3 { margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 400; color: var(--muted); }\n  [data-cards] { display: flex; flex-direction: column; gap: var(--space-2); min-height: 8rem; }\n  chore-board-item button { width: 100%; text-align: left; padding: var(--space-3); font-size: var(--text-md); }\n  chore-board-item[aria-pressed=\"true\"] button { outline: 2px solid var(--ink); }\n</style>\n<chore-board aria-label=\"Chore board\">\n  <div class=\"cols\">\n    <chore-board-list value=\"iris\"><h3>Iris</h3><div data-cards=\"iris\"></div></chore-board-list>\n    <chore-board-list value=\"theo\"><h3>Theo</h3><div data-cards=\"theo\"></div></chore-board-list>\n    <chore-board-list value=\"unassigned\"><h3>Unassigned</h3><div data-cards=\"unassigned\">\n      <chore-board-item value=\"Feed the cat\"><button>Feed the cat</button></chore-board-item>\n      <chore-board-item value=\"Tidy toys\"><button>Tidy toys</button></chore-board-item>\n      <chore-board-item value=\"Water plants\"><button>Water plants</button></chore-board-item>\n      <chore-board-item value=\"Set the table\"><button>Set the table</button></chore-board-item>\n    </div></chore-board-list>\n  </div>\n</chore-board>"
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct",
+      "improvisedSnapshot"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 19,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 128082,
+      "output": 2085,
+      "total": 130167
+    },
+    "code": {
+      "scriptChars": 2165,
+      "htmlChars": 1289
+    },
+    "errors": [],
+    "source": {
+      "script": "const COLUMNS = { iris: \"Iris\", theo: \"Theo\", unassigned: \"Unassigned\" }\nconst board = core.definePrimitive({\n  name: \"chore-board\",\n  state: () => ({ lists: { iris: [], theo: [], unassigned: [\"Feed the cat\", \"Tidy toys\", \"Water plants\", \"Set the table\"] }, moving: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const transfer = core.createTransfer(context, {\n      key: \"lists\", draft: \"moving\",\n      order: () => Object.keys(COLUMNS),\n      listLabel: (list) => COLUMNS[list],\n      set: (value, details) => change(\"lists\", value, details),\n    })\n    return { transfer, moveTo: (item, list) => transfer.move(String(item), String(list).toLowerCase(), 0) }\n  },\n  slots: (slot) => ({\n    root: slot({\n      bind: (el, part) => {\n        const place = () => {\n          const lists = part.api.transfer.lists(part.store.get())\n          const focused = document.activeElement\n          for (const [list, keys] of Object.entries(lists)) {\n            const column = el.querySelector('[data-cards=\"' + list + '\"]')\n            for (const key of keys) {\n              const card = el.querySelector('chore-board-item[value=\"' + CSS.escape(key) + '\"]')\n              if (card) column.appendChild(card)\n            }\n          }\n          if (focused && focused !== document.activeElement) focused.focus()\n        }\n        place()\n        return part.store.subscribe(place)\n      },\n    }),\n    list: slot({\n      props: { value: \"string\" },\n      bind: (el, part) => part.api.transfer.bindList(el, part.key),\n    }),\n    item: slot({\n      props: { value: \"string\" },\n      attrs: (state, part) => ({ \"aria-pressed\": String(part.api.transfer.moving(state, part.key)) }),\n      on: {\n        keydown: (event, { api, key }) => api.transfer.keydown(event, key),\n        pointerdown: (event, { api, key }) => api.transfer.pointerdown(event, key),\n      },\n      bind: (el, part) => part.api.transfer.bindItem(el, part.key),\n    }),\n  }),\n  agent: { actions: [\"moveTo\"] },\n})\nweb.createParts(board, {\n  root: \"chore-board\",\n  list: \"chore-board-list\",\n  item: { tag: \"chore-board-item\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); } chore-board-list { display: block; padding: var(--space-3); border: 1px solid var(--line-faint); border-radius: var(--radius-control); min-height: 12rem; } chore-board-list h3 { margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 400; color: var(--muted); } [data-cards] { display: flex; flex-direction: column; gap: var(--space-2); min-height: 6rem; } [data-cards] button { width: 100%; text-align: left; padding: var(--space-3); font-size: var(--text-md); }</style><chore-board aria-label=\"Chore board\"><div class=\"cols\"><chore-board-list value=\"iris\"><h3>Iris</h3><div data-cards=\"iris\"></div></chore-board-list><chore-board-list value=\"theo\"><h3>Theo</h3><div data-cards=\"theo\"></div></chore-board-list><chore-board-list value=\"unassigned\"><h3>Unassigned</h3><div data-cards=\"unassigned\"><chore-board-item value=\"Feed the cat\"><button>Feed the cat</button></chore-board-item><chore-board-item value=\"Tidy toys\"><button>Tidy toys</button></chore-board-item><chore-board-item value=\"Water plants\"><button>Water plants</button></chore-board-item><chore-board-item value=\"Set the table\"><button>Set the table</button></chore-board-item></div></chore-board-list></div></chore-board>"
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 5,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 128458,
+      "output": 2243,
+      "total": 130701
+    },
+    "code": {
+      "scriptChars": 1866,
+      "htmlChars": 1513
+    },
+    "errors": [],
+    "source": {
+      "script": "const ITEMS = [\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"]\nconst sortable = core.definePrimitive({\n  name: \"story-list\",\n  state: () => ({ order: ITEMS.slice(), moving: null, focused: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const reorder = core.createReorder(context, {\n      slot: \"item\", key: \"order\", draft: \"moving\",\n      set: (value, details) => change(\"order\", value, details),\n    })\n    const roving = core.createRovingFocus(context, { slot: \"item\", key: \"focused\", orientation: () => \"vertical\" })\n    return {\n      reorder, roving,\n      moveTo: (item, index) => reorder.move(String(item), Number(index)),\n    }\n  },\n  slots: (slot) => ({\n    root: slot({}),\n    item: slot({\n      props: { value: \"string\" },\n      attrs: (state, part) => ({\n        role: \"option\",\n        \"aria-selected\": String(state.moving?.key === part.key),\n        tabindex: part.api.roving.tabIndex(state, part),\n      }),\n      on: {\n        keydown: (event, { el, api, key }) => api.reorder.keydown(event, key) || api.roving.keydown(event, el),\n        pointerdown: (event, { api, key }) => api.reorder.pointerdown(event, key),\n      },\n      bind: (el, part) => {\n        const paint = () => {\n          const idx = part.api.reorder.order(part.store.get()).indexOf(part.key)\n          el.style.order = String(idx)\n          const rank = el.querySelector(\".rank\")\n          if (rank) rank.textContent = String(idx + 1)\n        }\n        paint()\n        const cleanups = [part.api.roving.bind(el, part), part.api.reorder.bind(el, part), part.store.subscribe(paint)]\n        return () => cleanups.forEach((c) => c())\n      },\n    }),\n  }),\n  agent: { actions: [\"moveTo\"] },\n})\nweb.createParts(sortable, {\n  root: \"story-list\",\n  item: { tag: \"story-list-item\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>\n  story-list { display: block; max-width: 560px; }\n  .list { display: flex; flex-direction: column; gap: var(--space-2); }\n  .hint { color: var(--muted); font-size: var(--text-sm); margin: 0 0 var(--space-3); }\n  story-list-item button { display: flex; align-items: center; gap: var(--space-3); width: 100%; text-align: left; padding: var(--space-3) var(--space-4); font-size: var(--text-lg); min-height: 56px; cursor: grab; }\n  story-list-item button[aria-pressed='true'], story-list-item[aria-selected='true'] button { outline: 2px solid var(--ink); }\n  .rank { display: inline-block; width: 1.5em; color: var(--muted); font-weight: 300; font-variant-numeric: tabular-nums; }\n</style>\n<story-list aria-label=\"Bedtime stories\">\n  <p class=\"hint\">Drag a story, or press Space, use the arrow keys, then Space to drop. Top is favourite.</p>\n  <div class=\"list\" role=\"listbox\" aria-label=\"Bedtime stories in order of preference\">\n    <story-list-item value=\"The Gruffalo\"><button><span class=\"rank\"></span>The Gruffalo</button></story-list-item>\n    <story-list-item value=\"Zog\"><button><span class=\"rank\"></span>Zog</button></story-list-item>\n    <story-list-item value=\"Room on the Broom\"><button><span class=\"rank\"></span>Room on the Broom</button></story-list-item>\n    <story-list-item value=\"Stick Man\"><button><span class=\"rank\"></span>Stick Man</button></story-list-item>\n    <story-list-item value=\"Tiddler\"><button><span class=\"rank\"></span>Tiddler</button></story-list-item>\n  </div>\n</story-list>"
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 5,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Enter"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 16,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 125605,
+      "output": 1607,
+      "total": 127212
+    },
+    "code": {
+      "scriptChars": 1699,
+      "htmlChars": 952
+    },
+    "errors": [],
+    "source": {
+      "script": "const ITEMS = [\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"]\nconst sortable = core.definePrimitive({\n  name: \"story-list\",\n  state: () => ({ order: ITEMS.slice(), moving: null, focused: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const reorder = core.createReorder(context, {\n      slot: \"item\", key: \"order\", draft: \"moving\",\n      set: (value, details) => change(\"order\", value, details),\n    })\n    const roving = core.createRovingFocus(context, { slot: \"item\", key: \"focused\", orientation: () => \"vertical\" })\n    return { reorder, roving, moveTo: (item, index) => reorder.move(String(item), Number(index)) }\n  },\n  slots: (slot) => ({\n    root: slot({}),\n    item: slot({\n      props: { value: \"string\" },\n      attrs: (state, part) => ({\n        role: \"option\",\n        \"aria-selected\": String(state.moving?.key === part.key),\n        tabindex: part.api.roving.tabIndex(state, part),\n      }),\n      on: {\n        keydown: (event, { el, api, key }) => api.reorder.keydown(event, key) || api.roving.keydown(event, el),\n        pointerdown: (event, { api, key }) => api.reorder.pointerdown(event, key),\n      },\n      bind: (el, part) => {\n        const paint = () => (el.style.order = String(part.api.reorder.order(part.store.get()).indexOf(part.key)))\n        paint()\n        const cleanups = [part.api.roving.bind(el, part), part.api.reorder.bind(el, part), part.store.subscribe(paint)]\n        return () => cleanups.forEach((c) => c())\n      },\n    }),\n  }),\n  agent: { actions: [\"moveTo\"] },\n})\nweb.createParts(sortable, {\n  root: \"story-list\",\n  item: { tag: \"story-list-item\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>.list { display: flex; flex-direction: column; gap: var(--space-2); } story-list-item button { width: 100%; text-align: left; font-size: var(--text-lg); padding: var(--space-3) var(--space-4); } story-list p { color: var(--muted); margin: 0 0 var(--space-3); }</style>\n<story-list aria-label=\"Bedtime story order\">\n  <p>Drag a story, or press Space then use the arrow keys, to put them in order of preference. Favourite on top.</p>\n  <div class=\"list\" role=\"listbox\" aria-label=\"Bedtime stories\">\n    <story-list-item value=\"The Gruffalo\"><button>The Gruffalo</button></story-list-item>\n    <story-list-item value=\"Zog\"><button>Zog</button></story-list-item>\n    <story-list-item value=\"Room on the Broom\"><button>Room on the Broom</button></story-list-item>\n    <story-list-item value=\"Stick Man\"><button>Stick Man</button></story-list-item>\n    <story-list-item value=\"Tiddler\"><button>Tiddler</button></story-list-item>\n  </div>\n</story-list>"
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 13,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Enter"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "choose",
+      "setQuery"
+    ],
+    "seconds": 24,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 133813,
+      "output": 3196,
+      "total": 137009
+    },
+    "code": {
+      "scriptChars": 2230,
+      "htmlChars": 2848
+    },
+    "errors": [],
+    "source": {
+      "script": "const picker = core.definePrimitive({\n  name: \"recipe-picker\",\n  state: () => ({ query: \"\", highlighted: null, value: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const listbox = core.createListbox(context, { key: \"highlighted\", focus: \"virtual\", query: () => context.store.get().query })\n    return {\n      listbox,\n      choose: (option, event) => change(\"value\", String(option), { reason: \"item-press\", event }),\n      setQuery: (query) => { context.store.set({ query: String(query) }); listbox.move(\"first\") },\n    }\n  },\n  slots: (slot) => ({\n    root: slot({}),\n    input: slot({\n      attrs: (state, { api }) => ({\n        role: \"combobox\", \"aria-expanded\": \"true\", \"aria-controls\": \"recipe-options\",\n        \"aria-activedescendant\": api.listbox.activeId(state) ?? undefined,\n      }),\n      on: {\n        input: (event, { api }) => api.setQuery(event.target.value),\n        keydown: (event, { api, store }) => {\n          const highlighted = store.get().highlighted\n          if (event.key === \"Enter\" && highlighted) { event.preventDefault(); api.choose(highlighted, event); return }\n          api.listbox.keydown(event)\n        },\n      },\n    }),\n    option: slot({\n      role: \"option\",\n      focus: \"active-descendant\",\n      props: { value: \"string\" },\n      present: (_state, part) => part.api.listbox.shows(part),\n      attrs: (state, part) => ({ ...part.api.listbox.attrs(state, part), \"aria-selected\": String(state.value === part.key) }),\n      press: ({ key, api }, event) => api.choose(key, event),\n      on: { pointerdown: (event) => event.preventDefault() },\n      bind: (el, part) => part.api.listbox.bind(el, part),\n    }),\n    chosen: slot({\n      bind: (el, part) => {\n        const show = () => (el.textContent = part.store.get().value ? \"Saturday dinner: \" + part.store.get().value : \"Saturday dinner: not chosen yet\")\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n  }),\n  agent: { actions: [\"choose\", \"setQuery\"] },\n})\nweb.createParts(picker, {\n  root: \"recipe-picker\",\n  input: { tag: \"recipe-picker-input\", target: web.wrappedChild(\"input\"), display: \"contents\" },\n  option: \"recipe-picker-option\",\n  chosen: \"recipe-picker-chosen\",\n})",
+      "html": "<style>\n  recipe-picker { display: grid; gap: var(--space-4); max-width: 520px; }\n  recipe-picker input { width: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-4); font-size: var(--text-md); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: transparent; color: var(--ink); }\n  .options { display: flex; flex-direction: column; gap: var(--space-1); }\n  recipe-picker-option { display: flex; justify-content: space-between; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); cursor: pointer; color: var(--ink); font-size: var(--text-md); }\n  recipe-picker-option[data-highlighted], recipe-picker-option[aria-selected=\"true\"] { background: var(--tint); }\n  recipe-picker-option[aria-selected=\"true\"] { font-weight: 600; }\n  recipe-picker-option small { color: var(--muted); }\n  recipe-picker-chosen { font-size: var(--text-lg); font-weight: 300; letter-spacing: -0.01em; min-height: 1.5em; }\n  .hint { color: var(--muted); font-size: var(--text-sm); }\n</style>\n<recipe-picker aria-label=\"Saturday dinner picker\">\n  <recipe-picker-chosen aria-live=\"polite\"></recipe-picker-chosen>\n  <recipe-picker-input><input aria-label=\"Search recipes\" placeholder=\"Type to filter recipes\" autocomplete=\"off\"></recipe-picker-input>\n  <div class=\"options\" id=\"recipe-options\" role=\"listbox\" aria-label=\"Recipe book\">\n    <recipe-picker-option value=\"Shakshuka &amp; flatbreads\">Shakshuka &amp; flatbreads <small>30 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Fish pie\">Fish pie <small>60 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Coconut dal\">Coconut dal <small>35 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Bean tacos\">Bean tacos <small>25 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Sunday roast chicken\">Sunday roast chicken <small>100 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Pesto pasta &amp; greens\">Pesto pasta &amp; greens <small>20 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Mushroom risotto\">Mushroom risotto <small>45 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Homemade pizza night\">Homemade pizza night <small>40 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Tofu stir-fry\">Tofu stir-fry <small>25 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Leek &amp; potato soup\">Leek &amp; potato soup <small>40 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Traybake salmon\">Traybake salmon <small>30 min</small></recipe-picker-option>\n    <recipe-picker-option value=\"Veggie chilli\">Veggie chilli <small>50 min</small></recipe-picker-option>\n  </div>\n  <div class=\"hint\">Type to filter · ↑ ↓ to move · Enter to choose</div>\n</recipe-picker>"
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 13,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Enter"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "choose",
+      "setQuery"
+    ],
+    "seconds": 23,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 132871,
+      "output": 3024,
+      "total": 135895
+    },
+    "code": {
+      "scriptChars": 2217,
+      "htmlChars": 2768
+    },
+    "errors": [],
+    "source": {
+      "script": "const picker = core.definePrimitive({\n  name: \"dinner-picker\",\n  state: () => ({ query: \"\", highlighted: null, value: null }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const listbox = core.createListbox(context, { key: \"highlighted\", focus: \"virtual\", query: () => context.store.get().query })\n    return {\n      listbox,\n      choose: (option, event) => change(\"value\", String(option), { reason: \"item-press\", event }),\n      setQuery: (query) => { context.store.set({ query: String(query) }); listbox.move(\"first\") },\n    }\n  },\n  slots: (slot) => ({\n    root: slot({}),\n    input: slot({\n      attrs: (state, { api }) => ({\n        role: \"combobox\", \"aria-expanded\": \"true\", \"aria-controls\": \"dinner-options\",\n        \"aria-activedescendant\": api.listbox.activeId(state) ?? undefined,\n      }),\n      on: {\n        input: (event, { api }) => api.setQuery(event.target.value),\n        keydown: (event, { api, store }) => {\n          const highlighted = store.get().highlighted\n          if (event.key === \"Enter\" && highlighted) { event.preventDefault(); api.choose(highlighted, event); return }\n          api.listbox.keydown(event)\n        },\n      },\n    }),\n    option: slot({\n      role: \"option\",\n      focus: \"active-descendant\",\n      props: { value: \"string\" },\n      present: (_state, part) => part.api.listbox.shows(part),\n      attrs: (state, part) => ({ ...part.api.listbox.attrs(state, part), \"aria-selected\": String(state.value === part.key) }),\n      press: ({ key, api }, event) => api.choose(key, event),\n      on: { pointerdown: (event) => event.preventDefault() },\n      bind: (el, part) => part.api.listbox.bind(el, part),\n    }),\n    chosen: slot({\n      bind: (el, part) => {\n        const show = () => (el.textContent = part.store.get().value ? \"Saturday dinner: \" + part.store.get().value : \"Nothing chosen yet\")\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n  }),\n  agent: { actions: [\"choose\", \"setQuery\"] },\n})\nweb.createParts(picker, {\n  root: \"dinner-picker\",\n  input: { tag: \"dinner-picker-input\", target: web.wrappedChild(\"input\"), display: \"contents\" },\n  option: \"dinner-picker-option\",\n  chosen: \"dinner-picker-chosen\",\n})",
+      "html": "<style>\n  dinner-picker { display: grid; gap: var(--space-4); max-width: 560px; }\n  dinner-picker-input input { width: 100%; font-size: var(--text-lg); padding: var(--space-3); border: 1px solid var(--line-faint); border-radius: var(--radius-control); background: transparent; color: var(--ink); box-sizing: border-box; }\n  .opts { display: flex; flex-direction: column; gap: var(--space-1); }\n  dinner-picker-option { display: flex; justify-content: space-between; padding: var(--space-3); border-radius: var(--radius-control); cursor: pointer; font-size: var(--text-md); color: var(--ink); }\n  dinner-picker-option[data-active], dinner-picker-option[aria-selected=\"true\"] { background: var(--tint); }\n  dinner-picker-option[aria-selected=\"true\"] { font-weight: 600; }\n  dinner-picker-option small { color: var(--muted); }\n  dinner-picker-chosen { font-size: var(--text-lg); color: var(--ink); min-height: 1.5em; }\n  .hint { color: var(--muted); font-size: var(--text-sm); }\n</style>\n<dinner-picker aria-label=\"Saturday dinner picker\">\n  <dinner-picker-chosen aria-live=\"polite\"></dinner-picker-chosen>\n  <dinner-picker-input><input aria-label=\"Search recipes\" placeholder=\"Type to filter recipes\" autocomplete=\"off\"></dinner-picker-input>\n  <div class=\"hint\">Type to filter, use ↑ ↓ to move, Enter to choose.</div>\n  <div class=\"opts\" id=\"dinner-options\" role=\"listbox\" aria-label=\"Recipe book\">\n    <dinner-picker-option value=\"Shakshuka & flatbreads\">Shakshuka & flatbreads <small>30 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Fish pie\">Fish pie <small>60 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Coconut dal\">Coconut dal <small>35 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Bean tacos\">Bean tacos <small>25 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Sunday roast chicken\">Sunday roast chicken <small>100 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Pesto pasta & greens\">Pesto pasta & greens <small>20 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Mushroom risotto\">Mushroom risotto <small>45 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Homemade pizza night\">Homemade pizza night <small>40 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Tofu stir-fry\">Tofu stir-fry <small>25 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Leek & potato soup\">Leek & potato soup <small>40 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Traybake salmon\">Traybake salmon <small>30 min</small></dinner-picker-option>\n    <dinner-picker-option value=\"Veggie chilli\">Veggie chilli <small>50 min</small></dinner-picker-option>\n  </div>\n</dinner-picker>"
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "toggle"
+    ],
+    "seconds": 29,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 135106,
+      "output": 3626,
+      "total": 138732
+    },
+    "code": {
+      "scriptChars": 1452,
+      "htmlChars": 3348
+    },
+    "errors": [],
+    "source": {
+      "script": "const ROWS = 3, COLS = 7\nconst planner = core.definePrimitive({\n  name: \"week-planner\",\n  state: () => ({ active: null, marked: [] }),\n  api: (context) => {\n    const toggle = (id) => {\n      id = String(id)\n      const marked = context.store.get().marked\n      context.store.set({ marked: marked.includes(id) ? marked.filter((m) => m !== id) : [...marked, id] })\n    }\n    return { grid: core.createGridFocus(context, { key: \"active\", rows: () => ROWS, cols: () => COLS }), toggle }\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"grid\" }),\n    row: slot({ role: \"row\" }),\n    cell: slot({\n      props: { id: \"string\", row: \"number\", col: \"number\" },\n      attrs: (state, { props, api }) => ({\n        role: \"gridcell\",\n        tabindex: api.grid.tabIndex(state, props),\n        \"aria-selected\": String(state.marked.includes(props.id)),\n      }),\n      on: {\n        keydown: (event, { api, props }) => {\n          if (event.key === \"Enter\" || event.key === \" \") { event.preventDefault(); api.toggle(props.id); return }\n          api.grid.keydown(event)\n        },\n        pointerdown: (event, { api, props }) => api.grid.focus(props, { reason: \"item-press\", event }),\n      },\n      press: ({ api, props }) => api.toggle(props.id),\n      bind: (el, part) => part.api.grid.bind(el, part.props),\n    }),\n  }),\n  agent: { actions: [\"toggle\"] },\n})\nweb.createParts(planner, { root: \"week-planner\", row: \"week-planner-row\", cell: \"week-planner-cell\" })",
+      "html": "<style>\n  week-planner { display: grid; gap: var(--space-2); }\n  .head, week-planner-row { display: grid; grid-template-columns: 5.5rem repeat(7, 1fr); gap: var(--space-2); align-items: stretch; }\n  .head span { font-size: var(--text-sm); color: var(--muted); text-align: center; }\n  .meal { font-size: var(--text-sm); color: var(--muted); align-self: center; }\n  week-planner-cell { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 4.5rem; padding: var(--space-2); border: 1px solid var(--line-faint); border-radius: var(--radius-control); font-size: var(--text-sm); color: var(--muted); cursor: pointer; }\n  week-planner-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  week-planner-cell[aria-selected=\"true\"] { background: var(--tint); color: var(--ink); font-weight: 600; }\n  week-planner-cell[aria-selected=\"true\"]::after { content: \"Eating out\"; }\n  week-planner-cell[aria-selected=\"false\"]::after { content: \"\"; }\n  .hint { font-size: var(--text-sm); color: var(--muted); margin: 0; }\n</style>\n<div class=\"head\" aria-hidden=\"true\"><span></span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>\n<week-planner aria-label=\"Week planner\">\n  <week-planner-row><span class=\"meal\" role=\"rowheader\">Breakfast</span>\n    <week-planner-cell id=\"Monday breakfast\" row=\"0\" col=\"0\"></week-planner-cell>\n    <week-planner-cell id=\"Tuesday breakfast\" row=\"0\" col=\"1\"></week-planner-cell>\n    <week-planner-cell id=\"Wednesday breakfast\" row=\"0\" col=\"2\"></week-planner-cell>\n    <week-planner-cell id=\"Thursday breakfast\" row=\"0\" col=\"3\"></week-planner-cell>\n    <week-planner-cell id=\"Friday breakfast\" row=\"0\" col=\"4\"></week-planner-cell>\n    <week-planner-cell id=\"Saturday breakfast\" row=\"0\" col=\"5\"></week-planner-cell>\n    <week-planner-cell id=\"Sunday breakfast\" row=\"0\" col=\"6\"></week-planner-cell>\n  </week-planner-row>\n  <week-planner-row><span class=\"meal\" role=\"rowheader\">Lunch</span>\n    <week-planner-cell id=\"Monday lunch\" row=\"1\" col=\"0\"></week-planner-cell>\n    <week-planner-cell id=\"Tuesday lunch\" row=\"1\" col=\"1\"></week-planner-cell>\n    <week-planner-cell id=\"Wednesday lunch\" row=\"1\" col=\"2\"></week-planner-cell>\n    <week-planner-cell id=\"Thursday lunch\" row=\"1\" col=\"3\"></week-planner-cell>\n    <week-planner-cell id=\"Friday lunch\" row=\"1\" col=\"4\"></week-planner-cell>\n    <week-planner-cell id=\"Saturday lunch\" row=\"1\" col=\"5\"></week-planner-cell>\n    <week-planner-cell id=\"Sunday lunch\" row=\"1\" col=\"6\"></week-planner-cell>\n  </week-planner-row>\n  <week-planner-row><span class=\"meal\" role=\"rowheader\">Dinner</span>\n    <week-planner-cell id=\"Monday dinner\" row=\"2\" col=\"0\"></week-planner-cell>\n    <week-planner-cell id=\"Tuesday dinner\" row=\"2\" col=\"1\"></week-planner-cell>\n    <week-planner-cell id=\"Wednesday dinner\" row=\"2\" col=\"2\"></week-planner-cell>\n    <week-planner-cell id=\"Thursday dinner\" row=\"2\" col=\"3\"></week-planner-cell>\n    <week-planner-cell id=\"Friday dinner\" row=\"2\" col=\"4\"></week-planner-cell>\n    <week-planner-cell id=\"Saturday dinner\" row=\"2\" col=\"5\"></week-planner-cell>\n    <week-planner-cell id=\"Sunday dinner\" row=\"2\" col=\"6\"></week-planner-cell>\n  </week-planner-row>\n</week-planner>\n<p class=\"hint\">Arrow keys to move · Enter or Space to mark eating out</p>"
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "ui-sdk+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "toggle",
+      "markEatingOut",
+      "clear"
+    ],
+    "seconds": 31,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 137930,
+      "output": 3999,
+      "total": 141929
+    },
+    "code": {
+      "scriptChars": 2172,
+      "htmlChars": 3692
+    },
+    "errors": [],
+    "source": {
+      "script": "const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']\nconst MEALS = ['breakfast','lunch','dinner']\nconst planner = core.definePrimitive({\n  name: 'week-planner',\n  state: () => ({ active: null, marked: [] }),\n  api: (context) => {\n    const set = (id, on) => {\n      const marked = context.store.get().marked\n      const has = marked.includes(id)\n      if (on === has) return\n      context.store.set({ marked: has ? marked.filter((m) => m !== id) : [...marked, id] })\n    }\n    const toggle = (id) => {\n      const marked = context.store.get().marked\n      set(id, !marked.includes(id))\n    }\n    const find = (day, meal) => {\n      const r = DAYS.findIndex((d) => d.toLowerCase() === String(day).toLowerCase())\n      const c = MEALS.indexOf(String(meal).toLowerCase())\n      return r < 0 || c < 0 ? null : r + ':' + c\n    }\n    return {\n      grid: core.createGridFocus(context, { key: 'active', rows: () => DAYS.length, cols: () => MEALS.length }),\n      toggle,\n      markEatingOut: (day, meal) => { const id = find(day, meal); if (id) set(id, true) },\n      clear: (day, meal) => { const id = find(day, meal); if (id) set(id, false) },\n    }\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'grid' }),\n    row: slot({ role: 'row' }),\n    cell: slot({\n      props: { id: 'string', row: 'number', col: 'number' },\n      attrs: (state, { props, api }) => ({\n        role: 'gridcell',\n        tabindex: api.grid.tabIndex(state, props),\n        'aria-selected': String(state.marked.includes(props.id)),\n      }),\n      on: {\n        keydown: (event, { api, props }) => {\n          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); api.toggle(props.id); return }\n          api.grid.keydown(event)\n        },\n        pointerdown: (event, { api, props }) => api.grid.focus(props, { reason: 'item-press', event }),\n      },\n      press: ({ api, props }) => api.toggle(props.id),\n      bind: (el, part) => part.api.grid.bind(el, part.props),\n    }),\n  }),\n  agent: { actions: ['toggle', 'markEatingOut', 'clear'] },\n})\nweb.createParts(planner, { root: 'week-planner', row: 'week-planner-row', cell: 'week-planner-cell' })",
+      "html": "<style>\n  .head, week-planner-row { display: grid; grid-template-columns: 7rem repeat(3, 1fr); gap: var(--space-2); align-items: stretch; }\n  .head { color: var(--muted); font-size: var(--text-sm); margin-bottom: var(--space-2); }\n  week-planner { display: grid; gap: var(--space-2); }\n  .day { display: flex; align-items: center; font-size: var(--text-md); color: var(--ink); }\n  week-planner-cell { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line-faint); border-radius: var(--radius-control); color: var(--muted); cursor: pointer; min-height: 2.5rem; }\n  week-planner-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n  week-planner-cell[aria-selected=true] { background: var(--tint); color: var(--ink); border-color: var(--ink); }\n  week-planner-cell[aria-selected=true]::after { content: 'Eating out'; font-size: var(--text-sm); font-weight: 600; }\n</style>\n<div class=\"head\" aria-hidden=\"true\"><span></span><span>Breakfast</span><span>Lunch</span><span>Dinner</span></div>\n<week-planner aria-label=\"Week planner\">\n  <week-planner-row><span class=\"day\">Monday</span><week-planner-cell id=\"0:0\" row=\"0\" col=\"0\" aria-label=\"Monday breakfast\">Home</week-planner-cell><week-planner-cell id=\"0:1\" row=\"0\" col=\"1\" aria-label=\"Monday lunch\">Home</week-planner-cell><week-planner-cell id=\"0:2\" row=\"0\" col=\"2\" aria-label=\"Monday dinner\">Home</week-planner-cell></week-planner-row>\n  <week-planner-row><span class=\"day\">Tuesday</span><week-planner-cell id=\"1:0\" row=\"1\" col=\"0\" aria-label=\"Tuesday breakfast\">Home</week-planner-cell><week-planner-cell id=\"1:1\" row=\"1\" col=\"1\" aria-label=\"Tuesday lunch\">Home</week-planner-cell><week-planner-cell id=\"1:2\" row=\"1\" col=\"2\" aria-label=\"Tuesday dinner\">Home</week-planner-cell></week-planner-row>\n  <week-planner-row><span class=\"day\">Wednesday</span><week-planner-cell id=\"2:0\" row=\"2\" col=\"0\" aria-label=\"Wednesday breakfast\">Home</week-planner-cell><week-planner-cell id=\"2:1\" row=\"2\" col=\"1\" aria-label=\"Wednesday lunch\">Home</week-planner-cell><week-planner-cell id=\"2:2\" row=\"2\" col=\"2\" aria-label=\"Wednesday dinner\">Home</week-planner-cell></week-planner-row>\n  <week-planner-row><span class=\"day\">Thursday</span><week-planner-cell id=\"3:0\" row=\"3\" col=\"0\" aria-label=\"Thursday breakfast\">Home</week-planner-cell><week-planner-cell id=\"3:1\" row=\"3\" col=\"1\" aria-label=\"Thursday lunch\">Home</week-planner-cell><week-planner-cell id=\"3:2\" row=\"3\" col=\"2\" aria-label=\"Thursday dinner\">Home</week-planner-cell></week-planner-row>\n  <week-planner-row><span class=\"day\">Friday</span><week-planner-cell id=\"4:0\" row=\"4\" col=\"0\" aria-label=\"Friday breakfast\">Home</week-planner-cell><week-planner-cell id=\"4:1\" row=\"4\" col=\"1\" aria-label=\"Friday lunch\">Home</week-planner-cell><week-planner-cell id=\"4:2\" row=\"4\" col=\"2\" aria-label=\"Friday dinner\">Home</week-planner-cell></week-planner-row>\n  <week-planner-row><span class=\"day\">Saturday</span><week-planner-cell id=\"5:0\" row=\"5\" col=\"0\" aria-label=\"Saturday breakfast\">Home</week-planner-cell><week-planner-cell id=\"5:1\" row=\"5\" col=\"1\" aria-label=\"Saturday lunch\">Home</week-planner-cell><week-planner-cell id=\"5:2\" row=\"5\" col=\"2\" aria-label=\"Saturday dinner\">Home</week-planner-cell></week-planner-row>\n  <week-planner-row><span class=\"day\">Sunday</span><week-planner-cell id=\"6:0\" row=\"6\" col=\"0\" aria-label=\"Sunday breakfast\">Home</week-planner-cell><week-planner-cell id=\"6:1\" row=\"6\" col=\"1\" aria-label=\"Sunday lunch\">Home</week-planner-cell><week-planner-cell id=\"6:2\" row=\"6\" col=\"2\" aria-label=\"Sunday dinner\">Home</week-planner-cell></week-planner-row>\n</week-planner>"
+    }
+  }
+]

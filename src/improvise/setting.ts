@@ -9,7 +9,7 @@ import type { ImproviseRuntime } from "./sandbox"
  */
 const KEY = "home.improviser"
 
-export function improviseSettings(): { runtime: ImproviseRuntime; force: boolean; docs: boolean } {
+export function improviseSettings(): { runtime: ImproviseRuntime; force: boolean; docs: boolean; cheatsheet: boolean } {
   const params = new URLSearchParams(window.location.search)
   const fromUrl = params.get("improviser")
   if (fromUrl === "react" || fromUrl === "ui-sdk") {
@@ -22,5 +22,11 @@ export function improviseSettings(): { runtime: ImproviseRuntime; force: boolean
     runtime = localStorage.getItem(KEY) === "react" ? "react" : "ui-sdk"
   } catch {}
   // ?docs=1 gives the model UI SDK's docs while improvising (experiment 006).
-  return { runtime, force: params.get("improvise") === "force", docs: params.get("docs") === "1" }
+  // ?cheatsheet=1 adds tested UI SDK behaviour patterns to the guide (experiment 007).
+  return {
+    runtime,
+    force: params.get("improvise") === "force",
+    docs: params.get("docs") === "1",
+    cheatsheet: params.get("cheatsheet") === "1",
+  }
 }

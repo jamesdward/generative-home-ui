@@ -62,7 +62,7 @@ async function runOne(p, runtime, run) {
     if (res.url().includes("/api/compose")) modelCalls++
   })
   const [rt, extra] = runtime.split("+")
-  const params = `theme=day&improviser=${rt}&improvise=force${extra === "docs" ? "&docs=1" : ""}`
+  const params = `theme=day&improviser=${rt}&improvise=force${extra === "docs" ? "&docs=1" : ""}${extra === "cheatsheet" ? "&cheatsheet=1" : ""}`
   await page.goto(`${URL_BASE}/?${params}`, { waitUntil: "networkidle0" })
   await page.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (k !== "home.improviser") localStorage.removeItem(k)

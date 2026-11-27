@@ -46,6 +46,7 @@ export function Composer({ hidden }: { hidden?: boolean }) {
             improviser: improvise.runtime,
             forceImprovise: improvise.force,
             uiSdkDocs: improvise.docs,
+            uiSdkCheatsheet: improvise.cheatsheet,
           },
         }
       },

@@ -38,10 +38,21 @@ When the probe changes, re-measure saved runs with no model calls:
 node evals/improvise/reprobe.mjs results/<stamp>.json --url http://localhost:3000
 ```
 
+## Cheatsheet (experiment 007)
+
+The patterns in `src/improvise/cheatsheet-patterns.mjs` are taught to the
+model with `?cheatsheet=1`. Prove they still work after changing them or
+upgrading UI SDK (no model calls):
+
+```bash
+node evals/improvise/cheatsheet.check.mjs --url http://localhost:3000
+```
+
 ## Arms
 
-`--arms ui-sdk,ui-sdk+docs,react`. `+docs` gives the model the
-`readUiSdkDocs` tool (`?docs=1`). `--prompts prompts-behaviours.json` uses
+`--arms ui-sdk,ui-sdk+docs,ui-sdk+cheatsheet,react`. `+docs` gives the
+model the `readUiSdkDocs` tool (`?docs=1`). `+cheatsheet` adds the tested
+patterns to the guide (`?cheatsheet=1`). `--prompts prompts-behaviours.json` uses
 the behaviour-heavy set.
 
 ## Running it

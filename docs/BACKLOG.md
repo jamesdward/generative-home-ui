@@ -46,7 +46,8 @@ model through AI Gateway.
 
 ## Ideas
 
-- [ ] A UI SDK behaviours cheatsheet in the improvise guide, re-running the 006 eval: keep 6/6 keyboard quality at about 1.2× cost?
+- [ ] Held-out improvise prompts (widgets the cheatsheet doesn't cover), to test whether 007's result generalises.
+- [ ] A React cheatsheet for a fair comparison with 007.
 - [ ] Pointer, drag and touch tests for improvised widgets (006 measured keyboard only).
 - [ ] Guides: an `aria-label` must contain the visible text (the most common a11y violation in 005).
 - [ ] Cut per-request instructions (about 106k tokens per turn). This is the biggest cost lever.

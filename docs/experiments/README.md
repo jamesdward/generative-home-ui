@@ -13,5 +13,6 @@ when the answer was "not worth it". The product vision is in
 | [004](004-improvise.md) | Can the agent invent a new component at runtime from UI SDK behaviours, sandboxed, and then operate it? | Done (first pass) | `experiment/improvise` |
 | [005](005-react-vs-ui-sdk-improvise.md) | Improvising with React + shadcn vs UI SDK behaviours: which is more reliable, accessible, operable and cheaper? | Done (first pass): a tie on simple widgets; React slightly faster | `experiment/improvise-react` |
 | [006](006-behaviour-heavy-improvise.md) | Behaviour-heavy widgets with keyboard tests: does UI SDK win when behaviours matter? | Done: best keyboard quality *with docs*, at about 2.5× cost | `experiment/improvise-behaviours` |
+| [007](007-ui-sdk-cheatsheet.md) | Can a tested cheatsheet replace the docs? | Done: docs-level quality at near-normal cost, the best arm so far (held-out test pending) | `experiment/improvise-cheatsheet` |
 
 Known bugs and ideas live in [`../BACKLOG.md`](../BACKLOG.md).
