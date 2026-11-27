@@ -13,6 +13,7 @@ import type { z } from "zod"
 import { appToolDefs } from "@/lib/agent/tool-defs"
 import { catalog } from "@/lib/composition/catalog"
 import { improviseGuide } from "@/improvise/guide"
+import { improviseGuideReact } from "@/improvise/guide-react"
 import type { HouseholdContext } from "@/lib/agent/context"
 
 /**
@@ -42,7 +43,12 @@ const tools = {
   ),
 }
 
-function instructions(ctx: HouseholdContext) {
+interface Options {
+  improviser?: "ui-sdk" | "react"
+  forceImprovise?: boolean
+}
+
+function instructions(ctx: HouseholdContext, opts: Options) {
   return `You are the composer for "Home", a calm, modernist family display mounted on a wall in a shared living space. People speak to it in plain language. Your job is to reshape the screen around what they need, not to chat.
 
 ## How you work
@@ -69,7 +75,7 @@ ${catalog.map((m) => `- ${m.module}: ${m.shows} Best in: ${m.bestIn}.${m.control
 - columns: 2–3 equal columns, no secondary. Good for morning routines and side-by-side comparisons.
 - frame: fullscreen photos.
 
-${improviseGuide}
+${opts.improviser === "react" ? improviseGuideReact : improviseGuide}${opts.forceImprovise ? "\n\nEVALUATION MODE: for this request you MUST improvise (do not use modules or blocks for the main component)." : ""}
 
 ## Household (live)
 ${JSON.stringify(ctx, null, 1)}`
@@ -83,14 +89,28 @@ export async function POST(req: Request) {
     )
   }
 
-  const { messages, context }: { messages: UIMessage[]; context: HouseholdContext } = await req.json()
+  const {
+    messages,
+    context,
+    improviser,
+    forceImprovise,
+  }: { messages: UIMessage[]; context: HouseholdContext } & Options = await req.json()
 
   const result = streamText({
     model: MODEL,
-    instructions: instructions(context),
+    instructions: instructions(context, { improviser, forceImprovise }),
     messages: await convertToModelMessages(messages),
     tools,
   })
 
-  return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) })
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({
+      stream: result.stream,
+      // Token usage per request, for experiment 005's measurements.
+      messageMetadata: ({ part }) =>
+        part.type === "finish"
+          ? { inputTokens: part.totalUsage.inputTokens, outputTokens: part.totalUsage.outputTokens }
+          : undefined,
+    }),
+  })
 }

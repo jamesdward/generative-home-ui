@@ -9,6 +9,7 @@ reasoning behind changes, see [`docs/experiments`](docs/experiments/README.md).
 
 ### Added
 
+- Experiment 005: a React + shadcn improvise runtime (`?improviser=react`), an axe accessibility audit in both sandboxes, and a repeatable eval in `evals/improvise/`.
 - Improvise (experiment 004): the agent can invent components from UI SDK behaviours. They run in a sandboxed iframe with no network or storage, and the agent operates them through `improvisedSnapshot` / `improvisedAct`.
 - Composition engine: layout schema, validator, four templates, registry, presets, history and Back.
 - Ten household modules: calendar, weather, shopping, meals, tasks, checklist, itinerary, note, photos, clock (sample data).

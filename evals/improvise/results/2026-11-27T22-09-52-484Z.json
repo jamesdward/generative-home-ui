@@ -1,0 +1,168 @@
+[
+  {
+    "prompt": "countdown",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "act"
+    ],
+    "usedModulesToo": true,
+    "exposedActions": [
+      "refresh"
+    ],
+    "seconds": 20,
+    "modelCalls": 3,
+    "tokens": {
+      "input": 79412,
+      "output": 1973,
+      "total": 81385
+    },
+    "code": {
+      "scriptChars": 1218,
+      "htmlChars": 531
+    },
+    "errors": [],
+    "source": {
+      "script": "const cd = core.definePrimitive({\n  name: 'grandma-countdown',\n  options: {},\n  state: () => ({ now: Date.now() }),\n  api: (context) => {\n    const change = core.createChange(context)\n    return {\n      refresh: (event) => change('now', Date.now(), { reason: 'item-press', event }),\n    }\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'timer' }),\n    display: slot({\n      bind: (el, part) => {\n        const target = new Date('2026-11-29T12:00:00Z').getTime()\n        const show = () => {\n          let ms = target - Date.now()\n          if (ms <= 0) { el.textContent = 'Grandma is here!'; return }\n          const mins = Math.floor(ms / 60000)\n          const d = Math.floor(mins / 1440)\n          const h = Math.floor((mins % 1440) / 60)\n          const m = mins % 60\n          el.textContent = d + 'd ' + h + 'h ' + m + 'm'\n        }\n        show()\n        const id = setInterval(show, 30000)\n        const unsub = part.store.subscribe(show)\n        return () => { clearInterval(id); if (unsub) unsub() }\n      },\n    }),\n    sub: slot({}),\n  }),\n  agent: { actions: ['refresh'] },\n})\nweb.createParts(cd, {\n  root: 'grandma-countdown',\n  display: 'grandma-countdown-display',\n  sub: 'grandma-countdown-sub',\n})",
+      "html": "<style>\n  grandma-countdown { display: grid; gap: var(--space-3); padding: var(--space-4) 0; }\n  grandma-countdown-display { font-size: 72px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }\n  grandma-countdown-sub { color: var(--muted); font-size: var(--text-md); }\n</style>\n<grandma-countdown aria-label=\"Grandma countdown\">\n  <grandma-countdown-display></grandma-countdown-display>\n  <grandma-countdown-sub>Sunday 29 November, 12:00</grandma-countdown-sub>\n</grandma-countdown>"
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "act"
+    ],
+    "usedModulesToo": true,
+    "exposedActions": [
+      "refresh"
+    ],
+    "seconds": 20,
+    "modelCalls": 3,
+    "tokens": {
+      "input": 80104,
+      "output": 2130,
+      "total": 82234
+    },
+    "code": {
+      "scriptChars": 995,
+      "htmlChars": 985
+    },
+    "errors": [],
+    "source": {
+      "script": "const cd = core.definePrimitive({\n  name: 'visit-countdown',\n  options: { target: 'string' },\n  state: () => ({ ready: true }),\n  api: () => ({ refresh: () => true }),\n  slots: (slot) => {\n    const target = Date.parse('2026-11-29T12:00:00Z');\n    const part = (pick) => slot({\n      bind: (el, p) => {\n        const show = () => {\n          const ms = Math.max(0, target - Date.now());\n          const mins = Math.floor(ms / 60000);\n          el.textContent = String(pick(mins));\n        };\n        show();\n        const id = setInterval(show, 1000);\n        return () => clearInterval(id);\n      },\n    });\n    return {\n      root: slot({ role: 'timer' }),\n      days: part((m) => Math.floor(m / 1440)),\n      hours: part((m) => Math.floor((m % 1440) / 60)),\n      mins: part((m) => m % 60),\n    };\n  },\n  agent: { actions: ['refresh'] },\n});\nweb.createParts(cd, {\n  root: 'visit-countdown',\n  days: 'visit-countdown-days',\n  hours: 'visit-countdown-hours',\n  mins: 'visit-countdown-mins',\n});",
+      "html": "<style>visit-countdown{display:grid;gap:var(--space-4);padding:var(--space-4) 0}.cd-row{display:flex;gap:var(--space-6);align-items:baseline}.cd-unit{display:grid;gap:var(--space-1)}visit-countdown-days,visit-countdown-hours,visit-countdown-mins{font-size:96px;font-weight:300;letter-spacing:-0.04em;line-height:1}.cd-label{font-size:var(--text-sm);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}.cd-note{font-size:var(--text-md);color:var(--muted)}</style><visit-countdown target=\"2026-11-29T12:00:00Z\" aria-label=\"Countdown to Grandma's visit\"><div class=\"cd-row\"><div class=\"cd-unit\"><visit-countdown-days></visit-countdown-days><span class=\"cd-label\">days</span></div><div class=\"cd-unit\"><visit-countdown-hours></visit-countdown-hours><span class=\"cd-label\">hours</span></div><div class=\"cd-unit\"><visit-countdown-mins></visit-countdown-mins><span class=\"cd-label\">minutes</span></div></div><div class=\"cd-note\">Sunday 29 November, 12:00</div></visit-countdown>"
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "exposedActions": [
+      "tick"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 105743,
+      "output": 1976,
+      "total": 107719
+    },
+    "code": {
+      "scriptChars": 2231,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const TARGET = new Date('2026-11-29T12:00:00Z').getTime()\nconst ITEMS = ['Theo’s football skills', 'Iris’s ballet routine', 'Our Cornwall holiday photos']\nfunction App() {\n  const [now, setNow] = React.useState(Date.now())\n  const [done, setDone] = React.useState([false, false, false])\n  React.useEffect(() => {\n    const t = setInterval(() => setNow(Date.now()), 15000)\n    return () => clearInterval(t)\n  }, [])\n  const ms = Math.max(0, TARGET - now)\n  const days = Math.floor(ms / 86400000)\n  const hours = Math.floor((ms % 86400000) / 3600000)\n  const mins = Math.floor((ms % 3600000) / 60000)\n  const tick = (label, checked) => setDone((d) => d.map((v, i) => (ITEMS[i] === label ? (checked === undefined ? !v : !!checked) : v)))\n  useAgentActions('Grandma countdown', { tick }, { days, hours, mins, done: ITEMS.filter((_, i) => done[i]) })\n  const count = done.filter(Boolean).length\n  return (\n    <ui.Card role=\"group\" aria-label=\"Grandma countdown\" className=\"w-full\">\n      <ui.CardHeader>\n        <ui.CardTitle>Grandma arrives Sunday at midday</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-8\">\n        <div aria-live=\"polite\" className=\"flex items-end gap-8\">\n          {[[days, 'days'], [hours, 'hours'], [mins, 'mins']].map(([v, l]) => (\n            <div key={l} className=\"flex flex-col\">\n              <span className=\"text-7xl font-light tracking-tight tabular-nums\">{String(v).padStart(2, '0')}</span>\n              <span className=\"text-sm text-muted-foreground\">{l}</span>\n            </div>\n          ))}\n        </div>\n        <ui.Separator />\n        <div className=\"flex flex-col gap-4\">\n          <p className=\"text-sm text-muted-foreground\">To show Grandma · {count} of 3 ready</p>\n          {ITEMS.map((label, i) => (\n            <div key={label} className=\"flex items-center gap-4\">\n              <ui.Checkbox id={'item-' + i} aria-label={label} checked={done[i]} onCheckedChange={(c) => tick(label, !!c)} className=\"size-7\" />\n              <ui.Label htmlFor={'item-' + i} className={cn('text-2xl', done[i] && 'line-through text-muted-foreground')}>{label}</ui.Label>\n            </div>\n          ))}\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "exposedActions": [
+      "tick",
+      "untick",
+      "toggle"
+    ],
+    "seconds": 21,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 107533,
+      "output": 2248,
+      "total": 109781
+    },
+    "code": {
+      "scriptChars": 2782,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const target = new Date('2026-11-29T12:00:00Z').getTime()\n  const [now, setNow] = React.useState(Date.now())\n  const [items, setItems] = React.useState([\n    { label: \"Iris's ballet routine\", done: false },\n    { label: \"Theo's football tots skills\", done: false },\n    { label: 'Our Cornwall shell collection', done: false },\n  ])\n  React.useEffect(() => {\n    const t = setInterval(() => setNow(Date.now()), 1000)\n    return () => clearInterval(t)\n  }, [])\n  const diff = Math.max(0, target - now)\n  const days = Math.floor(diff / 86400000)\n  const hours = Math.floor((diff % 86400000) / 3600000)\n  const mins = Math.floor((diff % 3600000) / 60000)\n  const secs = Math.floor((diff % 60000) / 1000)\n  const setDone = (label, done) =>\n    setItems((list) => list.map((i) => (i.label === label ? { ...i, done: done === undefined ? !i.done : !!done } : i)))\n  const tick = (label) => setDone(label, true)\n  const untick = (label) => setDone(label, false)\n  const toggle = (label) => setDone(label)\n  useAgentActions(\"Grandma's visit\", { tick, untick, toggle }, { countdown: `${days}d ${hours}h ${mins}m ${secs}s`, items })\n  const Unit = ({ v, u }) => (\n    <div className=\"flex flex-col items-center min-w-[5rem]\">\n      <span className=\"text-6xl font-light tracking-tight tabular-nums\">{String(v).padStart(2, '0')}</span>\n      <span className=\"text-xs uppercase tracking-widest text-muted-foreground\">{u}</span>\n    </div>\n  )\n  const doneCount = items.filter((i) => i.done).length\n  return (\n    <ui.Card role=\"group\" aria-label=\"Grandma's visit\" className=\"w-full\">\n      <ui.CardHeader>\n        <ui.CardTitle>Grandma arrives Sunday at midday</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-8\">\n        <div className=\"flex gap-6 items-end\" aria-live=\"off\" aria-label={`${days} days ${hours} hours ${mins} minutes to go`}>\n          <Unit v={days} u=\"days\" />\n          <Unit v={hours} u=\"hours\" />\n          <Unit v={mins} u=\"mins\" />\n          <Unit v={secs} u=\"secs\" />\n        </div>\n        <ui.Separator />\n        <div className=\"flex flex-col gap-4\" role=\"group\" aria-label=\"Things to show Grandma\">\n          <p className=\"text-sm text-muted-foreground\" aria-live=\"polite\">To show Grandma · {doneCount} of {items.length} ready</p>\n          {items.map((i) => (\n            <div key={i.label} className=\"flex items-center gap-4\">\n              <ui.Checkbox id={i.label} aria-label={i.label} checked={i.done} onCheckedChange={() => toggle(i.label)} className=\"size-7\" />\n              <ui.Label htmlFor={i.label} className={cn('text-2xl font-light', i.done && 'line-through text-muted-foreground')}>{i.label}</ui.Label>\n            </div>\n          ))}\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  }
+]

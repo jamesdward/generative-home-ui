@@ -11,6 +11,7 @@ import { TopBar } from "./TopBar"
 import { builtInPresets } from "@/lib/composition/presets"
 import { composition, useComposition } from "@/lib/composition/store"
 import { household } from "@/lib/household/store"
+import { improviseHub } from "@/improvise/sandbox"
 
 const IDLE_MS = Number(process.env.NEXT_PUBLIC_IDLE_MINUTES ?? 5) * 60_000
 
@@ -24,7 +25,7 @@ export default function HomeApp() {
   useEffect(() => {
     const cleanup = registerWebMcp()
     // Handy for poking at the bridge from devtools.
-    Object.assign(window, { agent, composition, household, runAppTool })
+    Object.assign(window, { agent, composition, household, runAppTool, improviseHub })
     return cleanup
   }, [])
 

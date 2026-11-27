@@ -6,6 +6,7 @@ import { composition } from "../composition/store"
 import { household } from "../household/store"
 import { householdContext } from "./context"
 import { improviseHub } from "@/improvise/sandbox"
+import { improviseSettings } from "@/improvise/setting"
 import { appToolDefs, type AppToolName } from "./tool-defs"
 
 /**
@@ -27,7 +28,7 @@ type Source = "agent" | "webmcp"
 export function runAppTool(name: AppToolName, input: unknown, source: Source): unknown {
   switch (name) {
     case "composeLayout": {
-      const r = composition.apply(input, source)
+      const r = composition.apply(withImproviseRuntime(input), source)
       return r.ok ? { ok: true, notes: r.notes, title: r.composition.title } : r
     }
     case "applyPreset": {
@@ -58,6 +59,16 @@ export function runAppTool(name: AppToolName, input: unknown, source: Source): u
       return improviseHub.call(panel, "act", { steps })
     }
   }
+}
+
+/** Improvised panels run on the runtime chosen for this display (experiment 005). */
+function withImproviseRuntime(input: unknown): unknown {
+  const c = input as { primary?: { module?: string }[]; secondary?: { module?: string }[] }
+  if (!c || typeof c !== "object") return input
+  const { runtime } = improviseSettings()
+  const stamp = (panels?: { module?: string }[]) =>
+    panels?.map((p) => (p?.module === "improvised" ? { ...p, runtime } : p))
+  return { ...c, primary: stamp(c.primary), secondary: stamp(c.secondary) }
 }
 
 async function waitForImprovised(panel: string, timeoutMs = 4000) {

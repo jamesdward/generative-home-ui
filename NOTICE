@@ -6,3 +6,6 @@ This product includes software developed by third parties:
 - UI SDK example stylesheets (src/styles/ui-sdk), from
   https://github.com/vercel-labs/ui, Copyright 2026 Vercel, Inc.,
   licensed under the Apache License, Version 2.0.
+- shadcn/ui components (src/improvise/react/ui), from
+  https://github.com/shadcn-ui/ui, Copyright (c) 2023 shadcn,
+  licensed under the MIT License.

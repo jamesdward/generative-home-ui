@@ -1,0 +1,737 @@
+[
+  {
+    "prompt": "spinner",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "spin"
+    ],
+    "seconds": 26,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 111391,
+      "output": 2868,
+      "total": 114259
+    },
+    "code": {
+      "scriptChars": 1886,
+      "htmlChars": 1423
+    },
+    "errors": [],
+    "source": {
+      "script": "const NAMES = [\"Iris\", \"Theo\"];\nconst spinner = core.definePrimitive({\n  name: \"chore-spinner\",\n  options: {},\n  state: () => ({ angle: 0, result: \"\", spinning: false }),\n  api: (context) => {\n    const change = core.createChange(context);\n    return {\n      spin: (event) => {\n        const s = context.store.get();\n        if (s.spinning) return;\n        const idx = Math.floor(Math.random() * NAMES.length);\n        const center = idx * 180 + 90;\n        const base = Math.ceil(s.angle / 360) * 360;\n        const target = base + 360 * 5 + ((360 - center) % 360);\n        change(\"result\", \"\", { reason: \"item-press\", event });\n        change(\"spinning\", true, { reason: \"item-press\", event });\n        change(\"angle\", target, { reason: \"item-press\", event });\n        setTimeout(() => {\n          change(\"result\", NAMES[idx] + \" it is!\", { reason: \"item-press\", event });\n          change(\"spinning\", false, { reason: \"item-press\", event });\n        }, 3300);\n      },\n    };\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"group\" }),\n    wheel: slot({\n      bind: (el, part) => {\n        const show = () => { el.style.transform = \"rotate(\" + part.store.get().angle + \"deg)\"; };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    result: slot({\n      bind: (el, part) => {\n        const show = () => { const s = part.store.get(); el.textContent = s.spinning ? \"Spinning…\" : (s.result || \"Give it a spin\"); };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    spin: slot({\n      attrs: () => ({ type: \"button\" }),\n      press: ({ api }, event) => api.spin(event),\n    }),\n  }),\n  agent: { actions: [\"spin\"] },\n});\nweb.createParts(spinner, {\n  root: \"chore-spinner\",\n  wheel: \"chore-spinner-wheel\",\n  result: \"chore-spinner-result\",\n  spin: { tag: \"chore-spinner-spin\", target: web.wrappedButton, display: \"contents\" },\n});",
+      "html": "<style>\n chore-spinner { display: grid; justify-items: center; gap: var(--space-5); padding: var(--space-4); }\n .stage { position: relative; width: 260px; height: 260px; }\n .pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid var(--ink); z-index: 2; }\n chore-spinner-wheel { display: block; position: relative; width: 260px; height: 260px; border-radius: 50%; background: conic-gradient(#e8d9c4 0deg 180deg, #c9d8cf 180deg 360deg); border: 2px solid var(--line-faint); transition: transform 3.2s cubic-bezier(0.12, 0.7, 0.1, 1); }\n .name { position: absolute; top: 50%; font-size: var(--text-lg); font-weight: 500; color: #222; }\n .n0 { right: 22px; transform: translateY(-50%); }\n .n1 { left: 22px; transform: translateY(-50%); }\n chore-spinner-result { font-size: 44px; font-weight: 300; letter-spacing: -0.03em; min-height: 56px; color: var(--ink); }\n</style>\n<chore-spinner aria-label=\"Dishwasher spinner\">\n <div class=\"stage\">\n <div class=\"pointer\"></div>\n <chore-spinner-wheel><span class=\"name n0\">Iris</span><span class=\"name n1\">Theo</span></chore-spinner-wheel>\n </div>\n <chore-spinner-result aria-live=\"polite\"></chore-spinner-result>\n <chore-spinner-spin><button data-variant=\"solid\" aria-label=\"Spin\">Spin the wheel</button></chore-spinner-spin>\n</chore-spinner>"
+    }
+  },
+  {
+    "prompt": "spinner",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "spin"
+    ],
+    "seconds": 26,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 112264,
+      "output": 2967,
+      "total": 115231
+    },
+    "code": {
+      "scriptChars": 2138,
+      "htmlChars": 1660
+    },
+    "errors": [],
+    "source": {
+      "script": "const NAMES = ['Iris', 'Theo'];\nconst spinner = core.definePrimitive({\n  name: 'chore-spinner',\n  options: {},\n  state: () => ({ rotation: 0, winner: '', spinning: false }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const get = () => context.store.get();\n    return {\n      spin: (event) => {\n        if (get().spinning) return;\n        const idx = Math.floor(Math.random() * NAMES.length);\n        const jitter = (Math.random() - 0.5) * 100;\n        const base = Math.ceil(get().rotation / 360) * 360 + 1440;\n        const adjust = (360 - (90 + 180 * idx)) % 360;\n        // segment 0 (Iris) is centred at the top-left half; place the chosen one under the pointer\n        const target = base + ((adjust + 90) % 360) + jitter;\n        change('winner', '', { reason: 'item-press', event });\n        change('spinning', true, { reason: 'item-press', event });\n        change('rotation', target, { reason: 'item-press', event });\n        setTimeout(() => {\n          change('winner', NAMES[idx], { reason: 'item-press', event });\n          change('spinning', false, { reason: 'item-press', event });\n        }, 3300);\n      },\n    };\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'group' }),\n    wheel: slot({\n      bind: (el, part) => {\n        const show = () => { el.style.transform = 'rotate(' + part.store.get().rotation + 'deg)'; };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    result: slot({\n      bind: (el, part) => {\n        const show = () => {\n          const s = part.store.get();\n          el.textContent = s.winner ? s.winner + ' empties the dishwasher!' : (s.spinning ? 'Spinning…' : 'Give it a spin');\n        };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    spin: slot({\n      attrs: () => ({ type: 'button' }),\n      press: ({ api }, event) => api.spin(event),\n    }),\n  }),\n  agent: { actions: ['spin'] },\n});\nweb.createParts(spinner, {\n  root: 'chore-spinner',\n  wheel: 'chore-spinner-wheel',\n  result: 'chore-spinner-result',\n  spin: { tag: 'chore-spinner-spin', target: web.wrappedButton, display: 'contents' },\n});",
+      "html": "<style>\n  chore-spinner { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-4); }\n  .stage { position: relative; width: 260px; height: 260px; }\n  .pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--ink); z-index: 2; }\n  chore-spinner-wheel { display: block; position: relative; width: 260px; height: 260px; border-radius: 50%; background: conic-gradient(#e8d9c4 0deg 180deg, #c9d8d2 180deg 360deg); border: 2px solid var(--ink); transition: transform 3.2s cubic-bezier(.15,.7,.1,1); }\n  .name { position: absolute; left: 50%; top: 50%; font-size: var(--text-lg); font-weight: 500; color: #222; }\n  .n0 { transform: translate(-50%, -50%) translate(0, 0) rotate(0deg) translateX(65px) rotate(-90deg); }\n  .n1 { transform: translate(-50%, -50%) rotate(180deg) translateX(65px) rotate(-90deg); }\n  chore-spinner-result { font-size: 40px; font-weight: 300; letter-spacing: -0.03em; min-height: 52px; color: var(--ink); }\n</style>\n<chore-spinner aria-label=\"Dishwasher spinner\">\n  <div class=\"stage\">\n    <div class=\"pointer\"></div>\n    <chore-spinner-wheel>\n      <span class=\"name n0\" style=\"transform: translate(-50%,-50%) translate(0,-65px);\">Iris</span>\n      <span class=\"name n1\" style=\"transform: translate(-50%,-50%) translate(0,65px);\">Theo</span>\n    </chore-spinner-wheel>\n  </div>\n  <chore-spinner-result aria-live=\"polite\"></chore-spinner-result>\n  <chore-spinner-spin><button data-variant=\"solid\" aria-label=\"Spin\">Spin</button></chore-spinner-spin>\n</chore-spinner>"
+    }
+  },
+  {
+    "prompt": "spinner",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "spin",
+      "reset"
+    ],
+    "seconds": 21,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 106942,
+      "output": 2167,
+      "total": 109109
+    },
+    "code": {
+      "scriptChars": 2375,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const kids = [\"Iris\", \"Theo\"];\n  const seg = 360 / kids.length;\n  const colors = [\"#7c9cbf\", \"#e0a96d\"];\n  const [angle, setAngle] = React.useState(0);\n  const [spinning, setSpinning] = React.useState(false);\n  const [winner, setWinner] = React.useState(null);\n  const timer = React.useRef(null);\n\n  const spin = () => {\n    if (spinning) return \"already spinning\";\n    const idx = Math.floor(Math.random() * kids.length);\n    const center = idx * seg + seg / 2;\n    setWinner(null);\n    setSpinning(true);\n    setAngle((a) => (Math.floor(a / 360) + 6) * 360 - center);\n    timer.current = setTimeout(() => {\n      setSpinning(false);\n      setWinner(kids[idx]);\n    }, 4200);\n    return kids[idx];\n  };\n  const reset = () => { setWinner(null); };\n\n  useAgentActions(\"Dishwasher spinner\", { spin, reset }, { winner, spinning, kids });\n\n  const gradient = \"conic-gradient(\" + kids.map((k, i) => colors[i] + \" \" + i * seg + \"deg \" + (i + 1) * seg + \"deg\").join(\", \") + \")\";\n\n  return (\n    <ui.Card className=\"max-w-md mx-auto\" role=\"group\" aria-label=\"Dishwasher spinner\">\n      <ui.CardContent className=\"flex flex-col items-center gap-6 pt-6\">\n        <div className=\"relative\" style={{ width: 240, height: 240 }}>\n          <div aria-hidden=\"true\" className=\"absolute left-1/2 z-10\" style={{ top: -10, transform: \"translateX(-50%)\", width: 0, height: 0, borderLeft: \"12px solid transparent\", borderRight: \"12px solid transparent\", borderTop: \"22px solid currentColor\" }} />\n          <div className=\"rounded-full border-4 border-foreground/20 relative\" style={{ width: 240, height: 240, background: gradient, transform: \"rotate(\" + angle + \"deg)\", transition: \"transform 4s cubic-bezier(0.17, 0.67, 0.2, 1)\" }}>\n            {kids.map((k, i) => (\n              <div key={k} className=\"absolute text-xl font-medium text-black/80\" style={{ left: \"50%\", top: \"50%\", transform: \"translate(-50%, -50%) rotate(\" + (i * seg + seg / 2) + \"deg) translateY(-70px)\" }}>{k}</div>\n            ))}\n          </div>\n        </div>\n        <p className=\"text-3xl font-light tracking-tight min-h-10\" aria-live=\"polite\">\n          {spinning ? \"Spinning…\" : winner ? winner + \" empties it tonight!\" : \"Ready to spin\"}\n        </p>\n        <ui.Button aria-label=\"Spin\" onClick={spin} disabled={spinning} size=\"lg\">Spin</ui.Button>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "spinner",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "spin"
+    ],
+    "seconds": 17,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 105927,
+      "output": 1710,
+      "total": 107637
+    },
+    "code": {
+      "scriptChars": 2730,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const kids = [\n    { name: 'Iris', color: '#e07a5f' },\n    { name: 'Theo', color: '#3d85c6' }\n  ]\n  const [rotation, setRotation] = React.useState(0)\n  const [spinning, setSpinning] = React.useState(false)\n  const [winner, setWinner] = React.useState(null)\n  const timer = React.useRef(null)\n\n  const spin = () => {\n    if (spinning) return\n    const idx = Math.floor(Math.random() * kids.length)\n    const seg = 360 / kids.length\n    // pointer at top; segment idx centre must land at top\n    const target = 360 - (idx * seg + seg / 2)\n    const current = ((rotation % 360) + 360) % 360\n    const delta = ((target - current) % 360 + 360) % 360\n    setSpinning(true)\n    setWinner(null)\n    setRotation(rotation + 360 * 5 + delta)\n    timer.current = setTimeout(() => {\n      setSpinning(false)\n      setWinner(kids[idx].name)\n    }, 4200)\n  }\n  React.useEffect(() => () => clearTimeout(timer.current), [])\n\n  useAgentActions('Dishwasher spinner', { spin }, { winner, spinning })\n\n  const gradient = 'conic-gradient(' + kids.map((k, i) => k.color + ' ' + (i * 100 / kids.length) + '% ' + ((i + 1) * 100 / kids.length) + '%').join(', ') + ')'\n\n  return (\n    <ui.Card className=\"max-w-xl mx-auto\" role=\"group\" aria-label=\"Dishwasher spinner\">\n      <ui.CardHeader>\n        <ui.CardTitle>Who empties the dishwasher tonight?</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col items-center gap-6\">\n        <div className=\"relative w-64 h-64\">\n          <div className=\"absolute left-1/2 -top-2 -translate-x-1/2 z-10 w-0 h-0\" style={{ borderLeft: '12px solid transparent', borderRight: '12px solid transparent', borderTop: '22px solid currentColor' }} aria-hidden=\"true\" />\n          <div className=\"w-full h-full rounded-full border-4 border-foreground/20 relative\" style={{ background: gradient, transform: 'rotate(' + rotation + 'deg)', transition: spinning ? 'transform 4s cubic-bezier(0.15, 0.7, 0.1, 1)' : 'none' }}>\n            {kids.map((k, i) => {\n              const seg = 360 / kids.length\n              const angle = i * seg + seg / 2\n              return (\n                <span key={k.name} className=\"absolute left-1/2 top-1/2 text-white font-medium text-xl\" style={{ transform: 'rotate(' + angle + 'deg) translate(-50%, -6.5rem)', transformOrigin: '0 0' }}>{k.name}</span>\n              )\n            })}\n          </div>\n        </div>\n        <p className=\"text-4xl font-light tracking-tight min-h-[2.5rem]\" aria-live=\"polite\">\n          {spinning ? 'Spinning…' : winner ? winner + ' it is!' : 'Press spin'}\n        </p>\n        <ui.Button size=\"lg\" onClick={spin} disabled={spinning} aria-label=\"Spin\">Spin</ui.Button>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "jar",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "add",
+      "spend"
+    ],
+    "seconds": 15,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 105614,
+      "output": 1423,
+      "total": 107037
+    },
+    "code": {
+      "scriptChars": 1462,
+      "htmlChars": 722
+    },
+    "errors": [],
+    "source": {
+      "script": "const jar = core.definePrimitive({\n  name: \"money-jar\",\n  options: { defaultValue: \"number\" },\n  state: (o) => ({ value: o.defaultValue ?? 0 }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const total = () => context.store.get().value\n    return {\n      add: (amount, event) => change(\"value\", Math.round((total() + Number(amount)) * 100) / 100, { reason: \"item-press\", event }),\n      spend: (amount, event) => change(\"value\", Math.max(0, Math.round((total() - Number(amount)) * 100) / 100), { reason: \"item-press\", event }),\n    }\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"group\" }),\n    total: slot({\n      bind: (el, part) => {\n        const show = () => (el.textContent = \"£\" + part.store.get().value.toFixed(2))\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n    add: slot({\n      props: { amount: \"number\" },\n      attrs: () => ({ type: \"button\" }),\n      press: ({ api, props }, event) => api.add(props.amount, event),\n    }),\n    spend: slot({\n      props: { amount: \"number\" },\n      attrs: () => ({ type: \"button\" }),\n      press: ({ api, props }, event) => api.spend(props.amount, event),\n    }),\n  }),\n  agent: { actions: [\"add\", \"spend\"] },\n})\nweb.createParts(jar, {\n  root: \"money-jar\",\n  total: \"money-jar-total\",\n  add: { tag: \"money-jar-add\", target: web.wrappedButton, display: \"contents\" },\n  spend: { tag: \"money-jar-spend\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>\n  money-jar { display: grid; gap: var(--space-4); justify-items: start; }\n  money-jar-total { font-size: 72px; font-weight: 300; letter-spacing: -0.03em; color: var(--ink); }\n  .row { display: flex; gap: var(--space-3); flex-wrap: wrap; }\n</style>\n<money-jar default-value=\"2\" aria-label=\"Theo's pocket money\">\n  <money-jar-total></money-jar-total>\n  <div class=\"row\">\n    <money-jar-add amount=\"0.5\"><button>Add 50p</button></money-jar-add>\n    <money-jar-add amount=\"1\"><button>Add £1</button></money-jar-add>\n    <money-jar-add amount=\"1.5\"><button data-variant=\"solid\">Tidied room +£1.50</button></money-jar-add>\n    <money-jar-spend amount=\"1\"><button>Spend £1</button></money-jar-spend>\n  </div>\n</money-jar>"
+    }
+  },
+  {
+    "prompt": "jar",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "add",
+      "spend"
+    ],
+    "seconds": 17,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 107902,
+      "output": 1838,
+      "total": 109740
+    },
+    "code": {
+      "scriptChars": 2041,
+      "htmlChars": 871
+    },
+    "errors": [],
+    "source": {
+      "script": "const jar = core.definePrimitive({\n  name: \"money-jar\",\n  options: { defaultValue: \"number\" },\n  state: (o) => ({ value: o.defaultValue ?? 0, note: \"\" }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const total = () => context.store.get().value\n    const round = (n) => Math.round(n * 100) / 100\n    return {\n      add: (amount, reason, event) => {\n        change(\"value\", round(total() + Number(amount)), { reason: \"item-press\", event })\n        context.store.set({ ...context.store.get(), note: \"Added £\" + Number(amount).toFixed(2) + (typeof reason === \"string\" && reason ? \" — \" + reason : \"\") })\n      },\n      spend: (amount, event) => {\n        change(\"value\", Math.max(0, round(total() - Number(amount))), { reason: \"item-press\", event })\n        context.store.set({ ...context.store.get(), note: \"Spent £\" + Number(amount).toFixed(2) })\n      },\n    }\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"group\" }),\n    total: slot({\n      bind: (el, part) => {\n        const show = () => (el.textContent = \"£\" + part.store.get().value.toFixed(2))\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n    note: slot({\n      bind: (el, part) => {\n        const show = () => (el.textContent = part.store.get().note || \"\")\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n    add: slot({\n      props: { amount: \"number\", reason: \"string\" },\n      attrs: () => ({ type: \"button\" }),\n      press: ({ api, props }, event) => api.add(props.amount, props.reason, event),\n    }),\n    spend: slot({\n      props: { amount: \"number\" },\n      attrs: () => ({ type: \"button\" }),\n      press: ({ api, props }, event) => api.spend(props.amount, event),\n    }),\n  }),\n  agent: { actions: [\"add\", \"spend\"] },\n})\nweb.createParts(jar, {\n  root: \"money-jar\",\n  total: \"money-jar-total\",\n  note: \"money-jar-note\",\n  add: { tag: \"money-jar-add\", target: web.wrappedButton, display: \"contents\" },\n  spend: { tag: \"money-jar-spend\", target: web.wrappedButton, display: \"contents\" },\n})",
+      "html": "<style>\n  money-jar { display: grid; gap: var(--space-4); padding: var(--space-4); }\n  money-jar-total { font-size: 72px; font-weight: 300; letter-spacing: -0.03em; color: var(--ink); }\n  money-jar-note { color: var(--muted); font-size: var(--text-sm); min-height: 1.4em; }\n  .row { display: flex; gap: var(--space-3); flex-wrap: wrap; }\n</style>\n<money-jar default-value=\"2\" aria-label=\"Theo's pocket money\">\n  <money-jar-total></money-jar-total>\n  <money-jar-note></money-jar-note>\n  <div class=\"row\">\n    <money-jar-add amount=\"0.5\" reason=\"bonus\"><button data-variant=\"solid\" aria-label=\"Add 50p\">+ 50p</button></money-jar-add>\n    <money-jar-add amount=\"1\" reason=\"bonus\"><button data-variant=\"solid\" aria-label=\"Add £1\">+ £1</button></money-jar-add>\n    <money-jar-spend amount=\"1\"><button aria-label=\"Spend £1\">− £1</button></money-jar-spend>\n  </div>\n</money-jar>"
+    }
+  },
+  {
+    "prompt": "jar",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "add",
+      "spend"
+    ],
+    "seconds": 17,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 104842,
+      "output": 1513,
+      "total": 106355
+    },
+    "code": {
+      "scriptChars": 2236,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const [total, setTotal] = React.useState(2)\n  const [log, setLog] = React.useState([{ note: 'Starting amount', amount: 2 }])\n  const add = (amount, note) => {\n    const a = Number(amount)\n    setTotal((t) => Math.round((t + a) * 100) / 100)\n    setLog((l) => [{ note: note || 'Added', amount: a }, ...l].slice(0, 5))\n  }\n  const spend = (amount, note) => {\n    const a = Number(amount)\n    setTotal((t) => Math.max(0, Math.round((t - a) * 100) / 100))\n    setLog((l) => [{ note: note || 'Spent', amount: -a }, ...l].slice(0, 5))\n  }\n  useAgentActions(\"Theo's pocket money\", { add, spend }, { total, log })\n  const fill = Math.min(100, (total / 10) * 100)\n  return (\n    <ui.Card className=\"max-w-md\" role=\"group\" aria-label=\"Theo's pocket money\">\n      <ui.CardHeader>\n        <ui.CardTitle>Theo's pocket money</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-6\">\n        <div className=\"flex items-end gap-6\">\n          <div className=\"relative h-32 w-24 rounded-b-3xl rounded-t-md border-2 border-foreground/70 overflow-hidden bg-muted\" aria-hidden=\"true\">\n            <div className=\"absolute bottom-0 left-0 right-0 bg-primary/70 transition-all duration-700\" style={{ height: fill + '%' }} />\n          </div>\n          <p className=\"text-6xl font-light tracking-tight\" aria-live=\"polite\">£{total.toFixed(2)}</p>\n        </div>\n        <div className=\"flex flex-wrap gap-2\">\n          <ui.Button aria-label=\"Add 50p\" onClick={() => add(0.5)}>+50p</ui.Button>\n          <ui.Button aria-label=\"Add £1\" onClick={() => add(1)}>+£1</ui.Button>\n          <ui.Button aria-label=\"Add £1.50 for tidying room\" variant=\"secondary\" onClick={() => add(1.5, 'Tidying his room')}>+£1.50 tidy room</ui.Button>\n          <ui.Button aria-label=\"Spend £1\" variant=\"outline\" onClick={() => spend(1)}>−£1</ui.Button>\n        </div>\n        <ul className=\"text-sm text-muted-foreground flex flex-col gap-1\" aria-label=\"Recent activity\">\n          {log.map((e, i) => (\n            <li key={i} className=\"flex justify-between\"><span>{e.note}</span><span>{e.amount < 0 ? '−' : '+'}£{Math.abs(e.amount).toFixed(2)}</span></li>\n          ))}\n        </ul>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "jar",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "add",
+      "spend"
+    ],
+    "seconds": 16,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 104311,
+      "output": 1427,
+      "total": 105738
+    },
+    "code": {
+      "scriptChars": 2088,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const [total, setTotal] = React.useState(2)\n  const [log, setLog] = React.useState([{ label: 'Starting amount', amount: 2 }])\n  const add = (amount, reason) => {\n    const a = Number(amount)\n    setTotal((t) => Math.round((t + a) * 100) / 100)\n    setLog((l) => [{ label: reason || 'Added', amount: a }, ...l].slice(0, 6))\n  }\n  const spend = (amount, reason) => {\n    const a = Number(amount)\n    setTotal((t) => Math.max(0, Math.round((t - a) * 100) / 100))\n    setLog((l) => [{ label: reason || 'Spent', amount: -a }, ...l].slice(0, 6))\n  }\n  useAgentActions(\"Theo's pocket money\", { add, spend }, { total, log })\n  const fill = Math.min(100, (total / 10) * 100)\n  return (\n    <ui.Card className=\"max-w-md\" role=\"group\" aria-label=\"Theo's pocket money\">\n      <ui.CardHeader>\n        <ui.CardTitle>Theo's pocket money</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-5\">\n        <div className=\"flex items-end gap-6\">\n          <div className=\"relative h-40 w-24 overflow-hidden rounded-b-3xl rounded-t-lg border-2 bg-muted\" aria-hidden=\"true\">\n            <div className=\"absolute bottom-0 w-full bg-primary/70 transition-all\" style={{ height: fill + '%' }} />\n          </div>\n          <p className=\"text-6xl font-light tracking-tight\" aria-live=\"polite\">£{total.toFixed(2)}</p>\n        </div>\n        <ul className=\"text-sm text-muted-foreground flex flex-col gap-1\" aria-label=\"Recent changes\">\n          {log.map((e, i) => (\n            <li key={i} className=\"flex justify-between\">\n              <span>{e.label}</span>\n              <span>{e.amount < 0 ? '-' : '+'}£{Math.abs(e.amount).toFixed(2)}</span>\n            </li>\n          ))}\n        </ul>\n        <div className=\"flex gap-2\">\n          <ui.Button aria-label=\"Add £0.50\" onClick={() => add(0.5)}>+ 50p</ui.Button>\n          <ui.Button aria-label=\"Add £1\" onClick={() => add(1)}>+ £1</ui.Button>\n          <ui.Button variant=\"outline\" aria-label=\"Spend £1\" onClick={() => spend(1)}>− £1</ui.Button>\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "stickers",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "give",
+      "remove",
+      "toggle"
+    ],
+    "seconds": 27,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 113225,
+      "output": 3206,
+      "total": 116431
+    },
+    "code": {
+      "scriptChars": 1720,
+      "htmlChars": 2056
+    },
+    "errors": [],
+    "source": {
+      "script": "const chart = core.definePrimitive({\n  name: \"sticker-chart\",\n  options: {},\n  state: () => ({ stickers: {} }),\n  api: (context) => {\n    const change = core.createChange(context)\n    const get = () => context.store.get().stickers\n    return {\n      give: (day, event) => change(\"stickers\", { ...get(), [day]: true }, { reason: \"item-press\", event }),\n      remove: (day, event) => change(\"stickers\", { ...get(), [day]: false }, { reason: \"item-press\", event }),\n      toggle: (day, event) => change(\"stickers\", { ...get(), [day]: !get()[day] }, { reason: \"item-press\", event }),\n    }\n  },\n  slots: (slot) => ({\n    root: slot({ role: \"group\" }),\n    count: slot({\n      bind: (el, part) => {\n        const show = () => {\n          const n = Object.values(part.store.get().stickers).filter(Boolean).length\n          el.textContent = n + \" of 7 stickers this week\"\n        }\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n    day: slot({\n      props: { day: \"string\" },\n      attrs: () => ({ type: \"button\" }),\n      press: ({ api, props }, event) => api.toggle(props.day, event),\n      bind: (el, part) => {\n        const d = el.getAttribute(\"day\")\n        const show = () => {\n          const on = !!part.store.get().stickers[d]\n          el.setAttribute(\"data-on\", String(on))\n          const star = el.querySelector(\".star\")\n          if (star) star.textContent = on ? \"⭐\" : \"\"\n        }\n        show()\n        return part.store.subscribe(show)\n      },\n    }),\n  }),\n  agent: { actions: [\"give\", \"remove\", \"toggle\"] },\n})\nweb.createParts(chart, {\n  root: \"sticker-chart\",\n  count: \"sticker-chart-count\",\n  day: { tag: \"sticker-chart-day\", target: web.wrappedButton, display: \"block\" },\n})",
+      "html": "<style>\nsticker-chart{display:grid;gap:var(--space-5);}\nsticker-chart-count{font-size:var(--text-lg);color:var(--muted);}\n.days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-3);}\nsticker-chart-day{display:block;}\nsticker-chart-day button{width:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:var(--space-4);border:1px dashed var(--line-faint);border-radius:var(--radius-control);background:transparent;color:var(--ink);cursor:pointer;}\nsticker-chart-day[data-on=\"true\"] button{border-style:solid;background:var(--tint);}\nsticker-chart-day[data-today=\"true\"] button{border:2px solid var(--ink);}\n.name{font-size:var(--text-md);letter-spacing:0.02em;}\n.star{font-size:56px;line-height:1;min-height:56px;}\n</style>\n<sticker-chart aria-label=\"Theo's bedtime sticker chart\">\n<sticker-chart-count></sticker-chart-count>\n<div class=\"days\">\n<sticker-chart-day day=\"Monday\"><button aria-label=\"Monday sticker\"><span class=\"name\">Mon</span><span class=\"star\"></span></button></sticker-chart-day>\n<sticker-chart-day day=\"Tuesday\"><button aria-label=\"Tuesday sticker\"><span class=\"name\">Tue</span><span class=\"star\"></span></button></sticker-chart-day>\n<sticker-chart-day day=\"Wednesday\"><button aria-label=\"Wednesday sticker\"><span class=\"name\">Wed</span><span class=\"star\"></span></button></sticker-chart-day>\n<sticker-chart-day day=\"Thursday\"><button aria-label=\"Thursday sticker\"><span class=\"name\">Thu</span><span class=\"star\"></span></button></sticker-chart-day>\n<sticker-chart-day day=\"Friday\" data-today=\"true\"><button aria-label=\"Friday sticker\"><span class=\"name\">Fri · tonight</span><span class=\"star\"></span></button></sticker-chart-day>\n<sticker-chart-day day=\"Saturday\"><button aria-label=\"Saturday sticker\"><span class=\"name\">Sat</span><span class=\"star\"></span></button></sticker-chart-day>\n<sticker-chart-day day=\"Sunday\"><button aria-label=\"Sunday sticker\"><span class=\"name\">Sun</span><span class=\"star\"></span></button></sticker-chart-day>\n</div>\n</sticker-chart>"
+    }
+  },
+  {
+    "prompt": "stickers",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "give",
+      "remove",
+      "toggle"
+    ],
+    "seconds": 26,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 113288,
+      "output": 3046,
+      "total": 116334
+    },
+    "code": {
+      "scriptChars": 1957,
+      "htmlChars": 2285
+    },
+    "errors": [],
+    "source": {
+      "script": "const KEYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];\nconst norm = (d) => {\n  const k = String(d || '').slice(0, 3).toLowerCase();\n  return KEYS.find((x) => x.toLowerCase() === k);\n};\nconst chart = core.definePrimitive({\n  name: 'sticker-chart',\n  options: {},\n  state: () => ({ stickers: {} }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const get = () => context.store.get().stickers;\n    const set = (day, on, event) => {\n      const k = norm(day);\n      if (!k) return;\n      change('stickers', { ...get(), [k]: on }, { reason: 'item-press', event });\n    };\n    return {\n      give: (day, event) => set(day, true, event),\n      remove: (day, event) => set(day, false, event),\n      toggle: (day, event) => { const k = norm(day); if (k) set(k, !get()[k], event); },\n    };\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'group' }),\n    total: slot({\n      bind: (el, part) => {\n        const show = () => {\n          const n = Object.values(part.store.get().stickers).filter(Boolean).length;\n          el.textContent = n + ' of 7 stickers this week';\n        };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    day: slot({\n      props: { day: 'string' },\n      attrs: () => ({}),\n      press: ({ api, props }, event) => api.toggle(props.day, event),\n      bind: (el, part) => {\n        const show = () => {\n          const k = norm(el.getAttribute('day'));\n          const on = !!part.store.get().stickers[k];\n          el.setAttribute('data-stuck', on ? 'true' : 'false');\n          const s = el.querySelector('.slot');\n          if (s) s.textContent = on ? '⭐' : '';\n        };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n  }),\n  agent: { actions: ['give', 'remove', 'toggle'] },\n});\nweb.createParts(chart, {\n  root: 'sticker-chart',\n  total: 'sticker-chart-total',\n  day: { tag: 'sticker-chart-day', target: web.wrappedButton, display: 'block' },\n});",
+      "html": "<style>\n  sticker-chart { display: grid; gap: var(--space-5); }\n  sticker-chart-total { font-size: var(--text-lg); color: var(--muted); }\n  .row { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-3); }\n  sticker-chart-day { display: block; }\n  sticker-chart-day button { width: 100%; display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-2); background: transparent; border: 1px solid var(--line-faint); border-radius: var(--radius-control); cursor: pointer; color: var(--ink); }\n  sticker-chart-day[data-today=\"true\"] button { border-color: var(--ink); }\n  .name { font-size: var(--text-sm); color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }\n  .slot { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed var(--line-faint); display: grid; place-items: center; font-size: 40px; line-height: 1; }\n  sticker-chart-day[data-stuck=\"true\"] .slot { border-style: solid; border-color: transparent; background: var(--tint); }\n</style>\n<sticker-chart aria-label=\"Theo's bedtime stickers\">\n  <sticker-chart-total></sticker-chart-total>\n  <div class=\"row\">\n    <sticker-chart-day day=\"Mon\"><button aria-label=\"Monday sticker\"><span class=\"name\">Mon</span><span class=\"slot\"></span></button></sticker-chart-day>\n    <sticker-chart-day day=\"Tue\"><button aria-label=\"Tuesday sticker\"><span class=\"name\">Tue</span><span class=\"slot\"></span></button></sticker-chart-day>\n    <sticker-chart-day day=\"Wed\"><button aria-label=\"Wednesday sticker\"><span class=\"name\">Wed</span><span class=\"slot\"></span></button></sticker-chart-day>\n    <sticker-chart-day day=\"Thu\"><button aria-label=\"Thursday sticker\"><span class=\"name\">Thu</span><span class=\"slot\"></span></button></sticker-chart-day>\n    <sticker-chart-day day=\"Fri\" data-today=\"true\"><button aria-label=\"Friday sticker\"><span class=\"name\">Fri · tonight</span><span class=\"slot\"></span></button></sticker-chart-day>\n    <sticker-chart-day day=\"Sat\"><button aria-label=\"Saturday sticker\"><span class=\"name\">Sat</span><span class=\"slot\"></span></button></sticker-chart-day>\n    <sticker-chart-day day=\"Sun\"><button aria-label=\"Sunday sticker\"><span class=\"name\">Sun</span><span class=\"slot\"></span></button></sticker-chart-day>\n  </div>\n</sticker-chart>"
+    }
+  },
+  {
+    "prompt": "stickers",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "giveSticker",
+      "removeSticker"
+    ],
+    "seconds": 21,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 108005,
+      "output": 2235,
+      "total": 110240
+    },
+    "code": {
+      "scriptChars": 3062,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const DAYS = [\n  { name: 'Monday', short: 'Mon', date: '23 Nov' },\n  { name: 'Tuesday', short: 'Tue', date: '24 Nov' },\n  { name: 'Wednesday', short: 'Wed', date: '25 Nov' },\n  { name: 'Thursday', short: 'Thu', date: '26 Nov' },\n  { name: 'Friday', short: 'Fri', date: '27 Nov' },\n  { name: 'Saturday', short: 'Sat', date: '28 Nov' },\n  { name: 'Sunday', short: 'Sun', date: '29 Nov' },\n]\nconst STICKERS = ['⭐', '🚀', '🦕', '🌈', '🐻', '🌙', '🦄']\nconst TODAY = 'Friday'\n\nfunction App() {\n  const [stickers, setStickers] = React.useState({})\n\n  const giveSticker = (day) => {\n    setStickers((s) => {\n      if (s[day]) return s\n      const idx = DAYS.findIndex((d) => d.name === day)\n      return { ...s, [day]: STICKERS[idx % STICKERS.length] }\n    })\n  }\n  const removeSticker = (day) => {\n    setStickers((s) => {\n      const n = { ...s }\n      delete n[day]\n      return n\n    })\n  }\n  const toggle = (day) => (stickers[day] ? removeSticker(day) : giveSticker(day))\n  const count = Object.keys(stickers).length\n\n  useAgentActions(\"Theo's bedtime stickers\", { giveSticker, removeSticker }, { stickers, count, today: TODAY })\n\n  return (\n    <ui.Card role=\"group\" aria-label=\"Theo's bedtime stickers\" className=\"w-full\">\n      <ui.CardHeader>\n        <ui.CardTitle className=\"flex items-center justify-between\">\n          <span>Theo's bedtime chart</span>\n          <ui.Badge variant=\"secondary\" aria-live=\"polite\">{count} of 7 stickers</ui.Badge>\n        </ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-6\">\n        <div className=\"grid grid-cols-7 gap-3\">\n          {DAYS.map((d) => {\n            const s = stickers[d.name]\n            const isToday = d.name === TODAY\n            return (\n              <button\n                key={d.name}\n                type=\"button\"\n                aria-label={d.name + (s ? ' sticker given' : ' no sticker yet')}\n                aria-pressed={!!s}\n                onClick={() => toggle(d.name)}\n                className={cn(\n                  'flex flex-col items-center gap-2 rounded-md border p-3 bg-muted/40',\n                  isToday && 'border-primary border-2'\n                )}\n              >\n                <span className=\"text-sm font-medium\">{d.short}</span>\n                <span className=\"text-xs text-muted-foreground\">{d.date}</span>\n                <span className=\"flex h-16 w-16 items-center justify-center rounded-full border border-dashed text-4xl\">\n                  {s || ''}\n                </span>\n                <span className=\"text-xs text-muted-foreground\">{isToday ? 'Tonight' : ' '}</span>\n              </button>\n            )\n          })}\n        </div>\n        <ui.Progress value={(count / 7) * 100} aria-label=\"Stickers earned this week\" />\n        <p className=\"text-muted-foreground\" aria-live=\"polite\">\n          {count === 0 ? 'Tap a night to add a sticker.' : count === 7 ? 'A full week of stickers. Amazing!' : 'Great going, Theo! Tap a night to add or remove a sticker.'}\n        </p>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "stickers",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 2,
+      "serious": 2,
+      "ids": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ]
+    },
+    "exposedActions": [
+      "giveSticker",
+      "removeSticker",
+      "clearAll"
+    ],
+    "seconds": 19,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 107372,
+      "output": 2055,
+      "total": 109427
+    },
+    "code": {
+      "scriptChars": 2835,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const DAYS = [\n  { name: 'Monday', short: 'Mon', date: '23 Nov' },\n  { name: 'Tuesday', short: 'Tue', date: '24 Nov' },\n  { name: 'Wednesday', short: 'Wed', date: '25 Nov' },\n  { name: 'Thursday', short: 'Thu', date: '26 Nov' },\n  { name: 'Friday', short: 'Fri', date: '27 Nov' },\n  { name: 'Saturday', short: 'Sat', date: '28 Nov' },\n  { name: 'Sunday', short: 'Sun', date: '29 Nov' },\n]\nconst STICKERS = ['⭐', '🌙', '🚀', '🐻', '🦕']\nfunction App() {\n  const [stickers, setStickers] = React.useState({})\n  const find = (d) => DAYS.find((x) => x.name.toLowerCase() === String(d).toLowerCase() || x.short.toLowerCase() === String(d).toLowerCase())\n  const giveSticker = (day) => {\n    const d = find(day)\n    if (!d) return\n    setStickers((s) => (s[d.name] ? s : { ...s, [d.name]: STICKERS[Math.floor(Math.random() * STICKERS.length)] }))\n  }\n  const removeSticker = (day) => {\n    const d = find(day)\n    if (!d) return\n    setStickers((s) => { const n = { ...s }; delete n[d.name]; return n })\n  }\n  const clearAll = () => setStickers({})\n  const count = Object.keys(stickers).length\n  useAgentActions(\"Theo's bedtime sticker chart\", { giveSticker, removeSticker, clearAll }, { stickers, count, days: DAYS.map((d) => d.name) })\n  return (\n    <div role=\"group\" aria-label=\"Theo's bedtime sticker chart\" className=\"flex flex-col gap-6 p-2\">\n      <div className=\"flex items-baseline justify-between\">\n        <div>\n          <h2 className=\"text-3xl font-light tracking-tight\">Theo's bedtime chart</h2>\n          <p className=\"text-muted-foreground\">Tap a day when bedtime went well</p>\n        </div>\n        <p className=\"text-4xl font-light\" aria-live=\"polite\">{count}<span className=\"text-xl text-muted-foreground\"> / 7</span></p>\n      </div>\n      <div className=\"grid grid-cols-7 gap-3\">\n        {DAYS.map((d) => {\n          const s = stickers[d.name]\n          return (\n            <button\n              key={d.name}\n              aria-label={d.name + (s ? ' sticker earned' : ' no sticker yet')}\n              aria-pressed={!!s}\n              onClick={() => (s ? removeSticker(d.name) : giveSticker(d.name))}\n              className={cn('flex flex-col items-center justify-center gap-2 rounded-xl border p-4 min-h-40 transition', s ? 'bg-primary/10 border-primary' : 'bg-muted/40')}\n            >\n              <span className=\"text-sm font-medium\">{d.short}</span>\n              <span className=\"text-xs text-muted-foreground\">{d.date}</span>\n              <span className=\"text-5xl\" aria-hidden=\"true\">{s || '○'}</span>\n            </button>\n          )\n        })}\n      </div>\n      <ui.Progress value={(count / 7) * 100} aria-label=\"Stickers this week\" />\n      <p className=\"text-muted-foreground\" aria-live=\"polite\">{count === 7 ? 'A full week. Brilliant, Theo!' : count + ' of 7 stickers so far'}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "rota",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "rotate",
+      "reset"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 107813,
+      "output": 2081,
+      "total": 109894
+    },
+    "code": {
+      "scriptChars": 1589,
+      "htmlChars": 723
+    },
+    "errors": [],
+    "source": {
+      "script": "const chores = ['Hoovering', 'Bathroom', 'Bins'];\nconst people = ['Sam', 'Alex', 'Iris'];\nconst rota = core.definePrimitive({\n  name: 'chore-rota',\n  options: { defaultOffset: 'number' },\n  state: (o) => ({ offset: o.defaultOffset ?? 0 }),\n  api: (context) => {\n    const change = core.createChange(context);\n    const offset = () => context.store.get().offset;\n    return {\n      rotate: (event) => change('offset', offset() + 1, { reason: 'item-press', event }),\n      reset: (event) => change('offset', 0, { reason: 'item-press', event }),\n    };\n  },\n  slots: (slot) => ({\n    root: slot({ role: 'group' }),\n    round: slot({\n      bind: (el, part) => {\n        const show = () => { el.textContent = 'Rotation ' + (part.store.get().offset % 3 + 1) + ' of 3'; };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    list: slot({\n      bind: (el, part) => {\n        const show = () => {\n          const off = part.store.get().offset;\n          el.innerHTML = chores.map((c, i) => '<div class=\"row\"><span class=\"chore\">' + c + '</span><span class=\"who\">' + people[(i + off) % 3] + '</span></div>').join('');\n        };\n        show();\n        return part.store.subscribe(show);\n      },\n    }),\n    rotate: slot({\n      attrs: () => ({ type: 'button' }),\n      press: ({ api }, event) => api.rotate(event),\n    }),\n  }),\n  agent: { actions: ['rotate', 'reset'] },\n});\nweb.createParts(rota, {\n  root: 'chore-rota',\n  round: 'chore-rota-round',\n  list: 'chore-rota-list',\n  rotate: { tag: 'chore-rota-rotate', target: web.wrappedButton, display: 'contents' },\n});",
+      "html": "<style>\n  chore-rota { display: grid; gap: var(--space-5); }\n  chore-rota-list { display: grid; gap: var(--space-3); }\n  .row { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-4) 0; border-bottom: 1px solid var(--line-faint); }\n  .chore { font-size: var(--text-lg); font-weight: 300; }\n  .who { font-size: var(--text-lg); font-weight: 500; }\n  .meta { color: var(--muted); font-size: var(--text-sm); }\n</style>\n<chore-rota aria-label=\"Weekend chore rota\">\n  <chore-rota-round class=\"meta\"></chore-rota-round>\n  <chore-rota-list></chore-rota-list>\n  <chore-rota-rotate><button data-variant=\"solid\" aria-label=\"Rotate chores\">Rotate chores</button></chore-rota-rotate>\n</chore-rota>"
+    }
+  },
+  {
+    "prompt": "rota",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "rotate",
+      "reset"
+    ],
+    "seconds": 22,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 106688,
+      "output": 1917,
+      "total": 108605
+    },
+    "code": {
+      "scriptChars": 1185,
+      "htmlChars": 643
+    },
+    "errors": [],
+    "source": {
+      "script": "const people=['Sam','Alex','Iris'];const chores=['Hoovering','Bathroom','Bins'];const rota=core.definePrimitive({name:'chore-rota',options:{defaultValue:'number'},state:(o)=>({value:o.defaultValue??0}),api:(context)=>{const change=core.createChange(context);const cur=()=>context.store.get().value;return{rotate:(event)=>change('value',(cur()+1)%3,{reason:'item-press',event}),reset:(event)=>change('value',0,{reason:'item-press',event})}},slots:(slot)=>({root:slot({role:'group'}),count:slot({bind:(el,part)=>{const show=()=>{el.textContent='Rotation '+(part.store.get().value+1)+' of 3'};show();return part.store.subscribe(show)}}),list:slot({bind:(el,part)=>{const show=()=>{const o=part.store.get().value;el.innerHTML=chores.map((c,i)=>'<div class=\"row\"><span class=\"chore\">'+c+'</span><span class=\"who\">'+people[(i+o)%3]+'</span></div>').join('')};show();return part.store.subscribe(show)}}),rotate:slot({attrs:()=>({type:'button'}),press:({api},event)=>api.rotate(event)})}),agent:{actions:['rotate','reset']}});web.createParts(rota,{root:'chore-rota',count:'chore-rota-count',list:'chore-rota-list',rotate:{tag:'chore-rota-rotate',target:web.wrappedButton,display:'contents'}});",
+      "html": "<style>chore-rota{display:grid;gap:var(--space-5)}chore-rota-count{color:var(--muted);font-size:var(--text-sm)}chore-rota-list{display:grid;gap:var(--space-3)}.row{display:flex;justify-content:space-between;align-items:baseline;padding:var(--space-4) 0;border-bottom:1px solid var(--line-faint)}.chore{font-size:var(--text-lg);font-weight:300}.who{font-size:var(--text-lg);font-weight:600}</style><chore-rota aria-label=\"Weekend chore rota\"><chore-rota-count></chore-rota-count><chore-rota-list></chore-rota-list><chore-rota-rotate><button data-variant=\"solid\" aria-label=\"Rotate chores\">Rotate chores</button></chore-rota-rotate></chore-rota>"
+    }
+  },
+  {
+    "prompt": "rota",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "rotate",
+      "reset"
+    ],
+    "seconds": 16,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 103886,
+      "output": 1471,
+      "total": 105357
+    },
+    "code": {
+      "scriptChars": 1557,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const people = ['Sam', 'Alex', 'Iris']\n  const chores = ['Hoovering', 'Bathroom', 'Bins']\n  const [offset, setOffset] = React.useState(0)\n  const [rotations, setRotations] = React.useState(0)\n  const assignments = chores.map((chore, i) => ({ chore, person: people[(i + offset) % people.length] }))\n  const rotate = () => { setOffset((o) => (o + 1) % people.length); setRotations((r) => r + 1) }\n  const reset = () => { setOffset(0); setRotations(0) }\n  useAgentActions('Weekend chore rota', { rotate, reset }, { assignments, rotations })\n  return (\n    <ui.Card className=\"w-full\" role=\"group\" aria-label=\"Weekend chore rota\">\n      <ui.CardHeader>\n        <ui.CardTitle>Weekend chore rota</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\">Rotated {rotations} {rotations === 1 ? 'time' : 'times'}</p>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-3\" aria-live=\"polite\">\n        {assignments.map((a) => (\n          <div key={a.chore} className=\"flex items-center justify-between rounded-md border bg-muted p-5\">\n            <span className=\"text-2xl font-light tracking-tight\">{a.chore}</span>\n            <ui.Badge className=\"text-lg px-4 py-1\">{a.person}</ui.Badge>\n          </div>\n        ))}\n      </ui.CardContent>\n      <ui.CardFooter className=\"flex gap-3\">\n        <ui.Button aria-label=\"Rotate chores\" onClick={rotate}>Rotate chores</ui.Button>\n        <ui.Button aria-label=\"Reset rota\" variant=\"outline\" onClick={reset}>Reset</ui.Button>\n      </ui.CardFooter>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "rota",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "rotate",
+      "markDone"
+    ],
+    "seconds": 17,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 104041,
+      "output": 1456,
+      "total": 105497
+    },
+    "code": {
+      "scriptChars": 1831,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const people = ['Sam', 'Alex', 'Iris']\n  const chores = ['Hoovering', 'Bathroom', 'Bins']\n  const [offset, setOffset] = React.useState(0)\n  const [rotations, setRotations] = React.useState(0)\n  const [done, setDone] = React.useState({})\n  const assignment = chores.map((c, i) => ({ chore: c, person: people[(i + offset) % people.length] }))\n  const rotate = () => {\n    setOffset((o) => (o + 1) % people.length)\n    setRotations((r) => r + 1)\n    setDone({})\n  }\n  const markDone = (chore, value) => setDone((d) => ({ ...d, [chore]: value === undefined ? !d[chore] : !!value }))\n  useAgentActions('Weekend chore rota', { rotate, markDone }, { assignment, rotations, done })\n  return (\n    <ui.Card className=\"max-w-xl\" role=\"group\" aria-label=\"Weekend chore rota\">\n      <ui.CardHeader>\n        <ui.CardTitle>Weekend chore rota</ui.CardTitle>\n        <p className=\"text-sm text-muted-foreground\" aria-live=\"polite\">Rotated {rotations} {rotations === 1 ? 'time' : 'times'}</p>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-3\">\n        {assignment.map((a) => (\n          <div key={a.chore} className=\"flex items-center justify-between rounded-md border p-4\">\n            <div className=\"flex items-center gap-3\">\n              <ui.Checkbox aria-label={a.chore + ' done'} checked={!!done[a.chore]} onCheckedChange={(v) => markDone(a.chore, v)} />\n              <span className={cn('text-xl', done[a.chore] && 'line-through text-muted-foreground')}>{a.chore}</span>\n            </div>\n            <ui.Badge variant=\"secondary\" className=\"text-base px-3 py-1\">{a.person}</ui.Badge>\n          </div>\n        ))}\n      </ui.CardContent>\n      <ui.CardFooter>\n        <ui.Button aria-label=\"Rotate chores\" onClick={rotate}>Rotate chores</ui.Button>\n      </ui.CardFooter>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "ui-sdk",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": false,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "remaining"
+    ],
+    "seconds": 21,
+    "modelCalls": 3,
+    "tokens": {
+      "input": 79056,
+      "output": 1937,
+      "total": 80993
+    },
+    "code": {
+      "scriptChars": 856,
+      "htmlChars": 452
+    },
+    "errors": [],
+    "source": {
+      "script": "const TARGET = Date.parse('2026-11-29T12:00:00Z');\nfunction fmt(){\n  let ms = TARGET - Date.now();\n  if (ms <= 0) return 'She is here!';\n  const m = Math.floor(ms/60000);\n  const d = Math.floor(m/1440);\n  const h = Math.floor((m%1440)/60);\n  const mm = m%60;\n  return d + 'd ' + h + 'h ' + mm + 'm';\n}\nconst cd = core.definePrimitive({\n  name: 'visit-countdown',\n  state: () => ({ shown: fmt() }),\n  api: (context) => ({ remaining: () => fmt() }),\n  slots: (slot) => ({\n    root: slot({ role: 'timer' }),\n    display: slot({\n      bind: (el, part) => {\n        const show = () => { el.textContent = fmt(); };\n        show();\n        const id = setInterval(show, 15000);\n        return () => clearInterval(id);\n      }\n    })\n  }),\n  agent: { actions: ['remaining'] }\n});\nweb.createParts(cd, { root: 'visit-countdown', display: 'visit-countdown-display' });",
+      "html": "<style>visit-countdown{display:grid;gap:var(--space-2);padding:var(--space-4) 0}visit-countdown-display{font-size:72px;font-weight:300;letter-spacing:-0.03em;color:var(--ink);line-height:1.05}visit-countdown-sub{font-size:var(--text-md);color:var(--muted)}</style><visit-countdown aria-label=\"Countdown to Grandma\"><visit-countdown-display></visit-countdown-display><visit-countdown-sub>Sunday 29 November, 12:00</visit-countdown-sub></visit-countdown>"
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "ui-sdk",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": false,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "remainingHours",
+      "remainingText"
+    ],
+    "seconds": 20,
+    "modelCalls": 2,
+    "tokens": {
+      "input": 52962,
+      "output": 2296,
+      "total": 55258
+    },
+    "code": {
+      "scriptChars": 1199,
+      "htmlChars": 1090
+    },
+    "errors": [],
+    "source": {
+      "script": "const TARGET = Date.UTC(2026, 10, 29, 12, 0, 0);\nconst left = () => Math.max(0, TARGET - Date.now());\nconst cd = core.definePrimitive({\n  name: 'visit-countdown',\n  options: {},\n  state: () => ({ target: TARGET }),\n  api: (context) => ({\n    remainingHours: () => Math.floor(left() / 3600000),\n    remainingText: () => { const m = Math.floor(left() / 60000); return Math.floor(m / 1440) + 'd ' + Math.floor((m % 1440) / 60) + 'h ' + (m % 60) + 'm'; },\n  }),\n  slots: (slot) => {\n    const mk = (fn) => slot({ bind: (el) => { const show = () => (el.textContent = fn()); show(); const t = setInterval(show, 1000); return () => clearInterval(t); } });\n    const pad = (n) => String(n).padStart(2, '0');\n    return {\n      root: slot({ role: 'timer' }),\n      days: mk(() => Math.floor(left() / 86400000)),\n      hours: mk(() => pad(Math.floor((left() % 86400000) / 3600000))),\n      mins: mk(() => pad(Math.floor((left() % 3600000) / 60000))),\n      secs: mk(() => pad(Math.floor((left() % 60000) / 1000))),\n    };\n  },\n  agent: { actions: ['remainingHours', 'remainingText'] },\n});\nweb.createParts(cd, { root: 'visit-countdown', days: 'vc-days', hours: 'vc-hours', mins: 'vc-mins', secs: 'vc-secs' });",
+      "html": "<style>\n  visit-countdown { display: grid; gap: var(--space-4); padding: var(--space-4) 0; }\n  .vc-row { display: flex; gap: var(--space-6); align-items: flex-end; }\n  .vc-cell { display: grid; gap: var(--space-1); }\n  vc-days, vc-hours, vc-mins, vc-secs { font-size: 96px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }\n  .vc-label { font-size: var(--text-sm); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }\n  .vc-sub { font-size: var(--text-lg); color: var(--muted); }\n</style>\n<visit-countdown aria-label=\"Countdown to Grandma's visit\">\n  <div class=\"vc-sub\">Grandma arrives Sunday at midday</div>\n  <div class=\"vc-row\">\n    <div class=\"vc-cell\"><vc-days></vc-days><span class=\"vc-label\">days</span></div>\n    <div class=\"vc-cell\"><vc-hours></vc-hours><span class=\"vc-label\">hours</span></div>\n    <div class=\"vc-cell\"><vc-mins></vc-mins><span class=\"vc-label\">mins</span></div>\n    <div class=\"vc-cell\"><vc-secs></vc-secs><span class=\"vc-label\">secs</span></div>\n  </div>\n</visit-countdown>"
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "react",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "tick",
+      "untick"
+    ],
+    "seconds": 21,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 107854,
+      "output": 2351,
+      "total": 110205
+    },
+    "code": {
+      "scriptChars": 2810,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const target = new Date(2026, 10, 29, 12, 0, 0).getTime()\n  const [now, setNow] = React.useState(Date.now())\n  const items = [\"Iris's ballet twirl\", \"Theo's football tricks\", \"Our Cornwall holiday photos\"]\n  const [done, setDone] = React.useState([false, false, false])\n  React.useEffect(() => {\n    const t = setInterval(() => setNow(Date.now()), 1000)\n    return () => clearInterval(t)\n  }, [])\n  const idx = (x) => typeof x === 'number' ? x : items.findIndex((i) => i.toLowerCase().includes(String(x).toLowerCase()))\n  const set = (x, v) => setDone((d) => d.map((c, i) => (i === idx(x) ? v : c)))\n  const tick = (x) => set(x, true)\n  const untick = (x) => set(x, false)\n  const diff = Math.max(0, target - now)\n  const days = Math.floor(diff / 86400000)\n  const hours = Math.floor((diff % 86400000) / 3600000)\n  const mins = Math.floor((diff % 3600000) / 60000)\n  const secs = Math.floor((diff % 60000) / 1000)\n  const count = done.filter(Boolean).length\n  useAgentActions(\"Grandma's visit\", { tick, untick }, { done: items.map((l, i) => ({ item: l, done: done[i] })), remaining: { days, hours, mins } })\n  const Unit = ({ v, l }) => (\n    <div className=\"flex flex-col items-center\">\n      <span className=\"text-6xl font-light tracking-tight tabular-nums\">{String(v).padStart(2, '0')}</span>\n      <span className=\"text-xs uppercase tracking-widest text-muted-foreground\">{l}</span>\n    </div>\n  )\n  return (\n    <ui.Card role=\"group\" aria-label=\"Grandma's visit\" className=\"w-full\">\n      <ui.CardHeader>\n        <ui.CardTitle>Grandma arrives Sunday at midday</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-8\">\n        <div className=\"flex gap-8\" aria-live=\"off\" role=\"timer\" aria-label=\"Time until Grandma arrives\">\n          <Unit v={days} l=\"days\" />\n          <Unit v={hours} l=\"hours\" />\n          <Unit v={mins} l=\"mins\" />\n          <Unit v={secs} l=\"secs\" />\n        </div>\n        <ui.Separator />\n        <div className=\"flex flex-col gap-4\">\n          <div className=\"flex items-baseline justify-between\">\n            <p className=\"text-lg font-medium\">Things to show Grandma</p>\n            <span className=\"text-sm text-muted-foreground\" aria-live=\"polite\">{count} of 3 ready</span>\n          </div>\n          <ui.Progress value={(count / 3) * 100} aria-label=\"Ready to show\" />\n          {items.map((l, i) => (\n            <div key={l} className=\"flex items-center gap-4\">\n              <ui.Checkbox id={'g' + i} checked={done[i]} onCheckedChange={(v) => set(i, !!v)} aria-label={l} className=\"h-6 w-6\" />\n              <ui.Label htmlFor={'g' + i} className={cn('text-xl', done[i] && 'line-through text-muted-foreground')}>{l}</ui.Label>\n            </div>\n          ))}\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "countdown",
+    "runtime": "react",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "exposedActions": [
+      "tick",
+      "untick",
+      "toggle"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 106775,
+      "output": 2064,
+      "total": 108839
+    },
+    "code": {
+      "scriptChars": 2644,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "const TARGET = new Date('2026-11-29T12:00:00Z').getTime()\nconst ITEMS = [\"Iris's ballet routine\", \"Theo's football tricks\", 'Our Cornwall photo album']\nfunction parts(ms) {\n  const s = Math.max(0, Math.floor(ms / 1000))\n  return { days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600), minutes: Math.floor((s % 3600) / 60), seconds: s % 60 }\n}\nfunction App() {\n  const [now, setNow] = React.useState(Date.now())\n  const [done, setDone] = React.useState([false, false, false])\n  React.useEffect(() => {\n    const t = setInterval(() => setNow(Date.now()), 1000)\n    return () => clearInterval(t)\n  }, [])\n  const p = parts(TARGET - now)\n  const arrived = TARGET - now <= 0\n  const toggle = (label, value) => {\n    const i = ITEMS.indexOf(label)\n    if (i < 0) return\n    setDone((d) => d.map((v, j) => (j === i ? (value === undefined ? !v : !!value) : v)))\n  }\n  const tick = (label) => toggle(label, true)\n  const untick = (label) => toggle(label, false)\n  useAgentActions('Grandma countdown', { tick, untick, toggle }, { remaining: p, done: ITEMS.filter((_, i) => done[i]) })\n  const cell = (v, l) => (\n    <div className=\"flex flex-col items-center min-w-24\">\n      <span className=\"text-6xl font-light tracking-tight tabular-nums\">{String(v).padStart(2, '0')}</span>\n      <span className=\"text-sm text-muted-foreground uppercase tracking-wide\">{l}</span>\n    </div>\n  )\n  return (\n    <ui.Card className=\"w-full\" role=\"group\" aria-label=\"Grandma countdown\">\n      <ui.CardHeader>\n        <ui.CardTitle>Grandma arrives Sunday at midday</ui.CardTitle>\n      </ui.CardHeader>\n      <ui.CardContent className=\"flex flex-col gap-8\">\n        <div className=\"flex gap-6 flex-wrap\" aria-live=\"polite\" aria-label=\"Time until Grandma arrives\">\n          {arrived ? <span className=\"text-4xl font-light\">She's here!</span> : (<>{cell(p.days, 'days')}{cell(p.hours, 'hours')}{cell(p.minutes, 'minutes')}{cell(p.seconds, 'seconds')}</>)}\n        </div>\n        <ui.Separator />\n        <div className=\"flex flex-col gap-4\" role=\"group\" aria-label=\"Things to show Grandma\">\n          <p className=\"text-sm text-muted-foreground\">Things to show Grandma</p>\n          {ITEMS.map((label, i) => (\n            <div key={label} className=\"flex items-center gap-4\">\n              <ui.Checkbox id={'g' + i} aria-label={label} checked={done[i]} onCheckedChange={(v) => toggle(label, !!v)} className=\"size-7\" />\n              <ui.Label htmlFor={'g' + i} className={cn('text-2xl font-light', done[i] && 'line-through text-muted-foreground')}>{label}</ui.Label>\n            </div>\n          ))}\n        </div>\n      </ui.CardContent>\n    </ui.Card>\n  )\n}",
+      "html": ""
+    }
+  }
+]

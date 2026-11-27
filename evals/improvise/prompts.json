@@ -1,0 +1,27 @@
+[
+  {
+    "id": "spinner",
+    "prompt": "Make a spinner that picks which of the kids empties the dishwasher tonight, then spin it.",
+    "operation": "spin it"
+  },
+  {
+    "id": "jar",
+    "prompt": "Make a pocket-money jar for Theo starting at £2, then add £1.50 for tidying his room.",
+    "operation": "add £1.50"
+  },
+  {
+    "id": "stickers",
+    "prompt": "Make a bedtime sticker chart for Theo for this week (Monday to Sunday), then give him a sticker for tonight.",
+    "operation": "award tonight's sticker"
+  },
+  {
+    "id": "rota",
+    "prompt": "Make a weekend chore rota for Sam, Alex and Iris (hoovering, bathroom, bins) that can rotate, then rotate it once.",
+    "operation": "rotate once"
+  },
+  {
+    "id": "countdown",
+    "prompt": "Make a countdown to Grandma's visit on Sunday at midday, with a checklist of three things the kids want to show her, then tick the first one.",
+    "operation": "tick the first item"
+  }
+]

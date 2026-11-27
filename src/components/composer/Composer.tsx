@@ -8,6 +8,7 @@ import { Input } from "@ui-sdk/react/input"
 import { ArrowUpIcon, LoaderCircleIcon, MousePointerClickIcon, SparklesIcon, ZapIcon } from "lucide-react"
 import { agent, isAppTool, runAppTool } from "@/lib/agent/bridge"
 import { ASK_EVENT } from "../modules/BlocksModule"
+import { improviseSettings } from "@/improvise/setting"
 import { householdContext } from "@/lib/agent/context"
 import { localIntent } from "@/lib/agent/local-intents"
 import { composition } from "@/lib/composition/store"
@@ -36,9 +37,27 @@ export function Composer({ hidden }: { hidden?: boolean }) {
   const { messages, sendMessage, addToolOutput, status, error, stop } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/compose",
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: recent(messages), context: context() } }),
+      prepareSendMessagesRequest: ({ messages }) => {
+        const improvise = improviseSettings()
+        return {
+          body: {
+            messages: recent(messages),
+            context: context(),
+            improviser: improvise.runtime,
+            forceImprovise: improvise.force,
+          },
+        }
+      },
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    // Per-request token usage (from the route's message metadata), for experiment 005.
+    onFinish({ message }) {
+      const usage = message.metadata as { inputTokens?: number; outputTokens?: number } | undefined
+      if (usage) {
+        const w = window as Window & { __homeUsage?: unknown[] }
+        ;(w.__homeUsage ??= []).push(usage)
+      }
+    },
     async onToolCall({ toolCall }) {
       const name = toolCall.toolName
       let output: unknown
@@ -56,6 +75,11 @@ export function Composer({ hidden }: { hidden?: boolean }) {
       addToolOutput({ tool: name as never, toolCallId: toolCall.toolCallId, output: output as never })
     },
   })
+
+  // Expose the conversation to the evaluation scripts in evals/ (dev only).
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __homeMessages: messages })
+  }, [messages])
 
   const busy = status === "submitted" || status === "streaming"
   const last = messages.at(-1)

@@ -1,0 +1,25 @@
+"use client"
+
+import type { ImproviseRuntime } from "./sandbox"
+
+/**
+ * Which runtime improvised components use (experiment 005). Set with
+ * ?improviser=react|ui-sdk, remembered per browser. ?improvise=force makes the
+ * agent improvise even when blocks would do (evaluation only).
+ */
+const KEY = "home.improviser"
+
+export function improviseSettings(): { runtime: ImproviseRuntime; force: boolean } {
+  const params = new URLSearchParams(window.location.search)
+  const fromUrl = params.get("improviser")
+  if (fromUrl === "react" || fromUrl === "ui-sdk") {
+    try {
+      localStorage.setItem(KEY, fromUrl)
+    } catch {}
+  }
+  let runtime: ImproviseRuntime = "ui-sdk"
+  try {
+    runtime = localStorage.getItem(KEY) === "react" ? "react" : "ui-sdk"
+  } catch {}
+  return { runtime, force: params.get("improvise") === "force" }
+}

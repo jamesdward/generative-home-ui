@@ -46,6 +46,10 @@ model through AI Gateway.
 
 ## Ideas
 
+- [ ] Improvise eval round 2: behaviour-heavy widgets plus keyboard tests (experiment 005).
+- [ ] Guides: an `aria-label` must contain the visible text (the most common a11y violation in 005).
+- [ ] Cut per-request instructions (about 106k tokens per turn). This is the biggest cost lever.
+
 - [ ] Plain app tools for predictable actions (`setShoppingItem`, `setMeal`, `setBlockValue`), so the core doesn't depend on the UI SDK bridge (experiment 003 decision).
 - [ ] Promote improvised components people like into reviewed catalogue modules.
 - [ ] A privacy dial (private / standard / full) with stand-in IDs for event titles.

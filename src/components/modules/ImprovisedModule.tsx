@@ -15,8 +15,11 @@ export function ImprovisedModule({ panel, index }: ModuleProps<"improvised">) {
 
   const srcDoc = useMemo(() => {
     const theme = document.documentElement.dataset.theme === "evening" ? "evening" : "day"
-    return sandboxDocument({ html: panel.html, script: panel.script, theme }, window.location.origin)
-  }, [panel.html, panel.script])
+    return sandboxDocument(
+      { html: panel.html, script: panel.script, theme, runtime: panel.runtime },
+      window.location.origin,
+    )
+  }, [panel.html, panel.script, panel.runtime])
 
   useEffect(() => {
     const win = ref.current?.contentWindow
@@ -34,7 +37,12 @@ export function ImprovisedModule({ panel, index }: ModuleProps<"improvised">) {
   }, [panel.id, srcDoc])
 
   return (
-    <PanelShell index={index} emphasis={panel.emphasis} eyebrow="Improvised · sandboxed" title={panel.title}>
+    <PanelShell
+      index={index}
+      emphasis={panel.emphasis}
+      eyebrow={`Improvised · sandboxed${panel.runtime === "react" ? " · React" : ""}`}
+      title={panel.title}
+    >
       <div className="improvised">
         <iframe
           ref={ref}
