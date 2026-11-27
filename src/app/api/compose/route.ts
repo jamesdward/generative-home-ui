@@ -12,6 +12,7 @@ import { agentTools } from "@ui-sdk/core/agent"
 import type { z } from "zod"
 import { appToolDefs } from "@/lib/agent/tool-defs"
 import { catalog } from "@/lib/composition/catalog"
+import { improviseGuide } from "@/improvise/guide"
 import type { HouseholdContext } from "@/lib/agent/context"
 
 /**
@@ -42,7 +43,7 @@ const tools = {
 }
 
 function instructions(ctx: HouseholdContext) {
-  return `You are the composer for "Home", a calm, editorial family display mounted on a wall in a shared living space. People speak to it in plain language. Your job is to reshape the screen around what they need, not to chat.
+  return `You are the composer for "Home", a calm, modernist family display mounted on a wall in a shared living space. People speak to it in plain language. Your job is to reshape the screen around what they need, not to chat.
 
 ## How you work
 - Prefer changing the screen over writing an answer. Most requests deserve a composeLayout call.
@@ -67,6 +68,8 @@ ${catalog.map((m) => `- ${m.module}: ${m.shows} Best in: ${m.bestIn}.${m.control
 - focus: one hero panel, a strip of up to 4 secondary panels below. Good for single-purpose tasks.
 - columns: 2–3 equal columns, no secondary. Good for morning routines and side-by-side comparisons.
 - frame: fullscreen photos.
+
+${improviseGuide}
 
 ## Household (live)
 ${JSON.stringify(ctx, null, 1)}`

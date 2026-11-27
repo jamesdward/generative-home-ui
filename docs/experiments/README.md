@@ -10,4 +10,4 @@ when the answer was "not worth it". The product vision is in
 | [001](001-composition-and-ui-sdk-bridge.md) | Can an agent compose a household screen from a fixed set of modules, then operate it through UI SDK? | Done | `main` (initial) |
 | [002](002-ui-sdk-styling-and-blocks.md) | Can the agent use the whole UI SDK component set as general-purpose blocks, in UI SDK's own visual style? | Done | `main` (initial) |
 | [003](003-does-ui-sdk-earn-its-place.md) | Does UI SDK add value beyond a structured API? (vision §13) | Findings, no code | — |
-| [004](004-improvise.md) | Can the agent invent a new component at runtime from UI SDK behaviours, sandboxed, and then operate it? | In progress | `experiment/improvise` |
+| [004](004-improvise.md) | Can the agent invent a new component at runtime from UI SDK behaviours, sandboxed, and then operate it? | Done (first pass) | `experiment/improvise` |

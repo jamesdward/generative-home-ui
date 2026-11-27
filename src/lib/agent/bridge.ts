@@ -5,6 +5,7 @@ import { z } from "zod"
 import { composition } from "../composition/store"
 import { household } from "../household/store"
 import { householdContext } from "./context"
+import { improviseHub } from "@/improvise/sandbox"
 import { appToolDefs, type AppToolName } from "./tool-defs"
 
 /**
@@ -43,7 +44,30 @@ export function runAppTool(name: AppToolName, input: unknown, source: Source): u
       const c = composition.get()
       return householdContext(household.get(), c.current, Object.keys(composition.presets()))
     }
+    case "improvisedSnapshot": {
+      const { panel } = input as { panel: string }
+      // Give a just-composed panel a moment to boot before reading it.
+      return waitForImprovised(panel).then(async (status) =>
+        status
+          ? { ...status, components: await improviseHub.call(panel, "snapshot") }
+          : improviseHub.call(panel, "snapshot"),
+      )
+    }
+    case "improvisedAct": {
+      const { panel, steps } = input as { panel: string; steps: unknown[] }
+      return improviseHub.call(panel, "act", { steps })
+    }
   }
+}
+
+async function waitForImprovised(panel: string, timeoutMs = 4000) {
+  const start = Date.now()
+  while (Date.now() - start < timeoutMs) {
+    const s = improviseHub.status(panel)
+    if (s && (s.ready || s.errors.length)) return s
+    await new Promise((r) => setTimeout(r, 150))
+  }
+  return improviseHub.status(panel)
 }
 
 export function isAppTool(name: string): name is AppToolName {

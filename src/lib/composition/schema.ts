@@ -111,6 +111,23 @@ export const panelSchema = z.discriminatedUnion("module", [
   }),
   z.object({
     ...base,
+    module: z.literal("improvised"),
+    title: z.string().max(40),
+    html: z
+      .string()
+      .max(6000)
+      .describe(
+        "Markup placed inside #root. Use your custom elements and/or built-in ui-* elements. Label every control.",
+      ),
+    script: z
+      .string()
+      .max(8000)
+      .describe(
+        "JavaScript run as a module after the runtime loads. Globals: core (UI SDK behaviours: definePrimitive, createChange, createRovingFocus, createSelection, …), web ({ createParts, wrappedButton, wrappedChild }), root (the #root element). Define primitives and register them with web.createParts BEFORE they're needed; the html is inserted after this script runs.",
+      ),
+  }),
+  z.object({
+    ...base,
     module: z.literal("clock"),
     greeting: z.string().max(60).optional().describe("Optional line under the time, e.g. 'Morning, Hartleys'."),
   }),

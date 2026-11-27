@@ -34,6 +34,19 @@ export const appToolDefs = {
       "Read household context: members, upcoming events, meal plan, shopping list, tasks, saved views and what's on screen now. Photos are never included.",
     inputSchema: z.object({}),
   },
+  improvisedSnapshot: {
+    description:
+      "Read an improvised panel you built: whether it loaded, any errors from your code, and its components (UI SDK snapshot). Call this right after composing an improvised panel to check it works, then fix and re-compose if it reports errors.",
+    inputSchema: z.object({ panel: z.string().describe("The improvised panel's id") }),
+  },
+  improvisedAct: {
+    description:
+      "Operate the components inside an improvised panel. Same step format as act: { ref, action, args }. Refs are labels or refs from improvisedSnapshot.",
+    inputSchema: z.object({
+      panel: z.string(),
+      steps: z.array(z.object({ ref: z.string(), action: z.string(), args: z.array(z.unknown()).optional() })).min(1),
+    }),
+  },
 } as const
 
 export type AppToolName = keyof typeof appToolDefs

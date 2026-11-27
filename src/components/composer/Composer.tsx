@@ -44,7 +44,7 @@ export function Composer({ hidden }: { hidden?: boolean }) {
       let output: unknown
       try {
         if (isAppTool(name)) {
-          output = runAppTool(name, toolCall.input, "agent")
+          output = await runAppTool(name, toolCall.input, "agent")
         } else if (name === "act") {
           output = await agent.act(toolCall.input as never, { signal: turn.current.signal })
         } else {
@@ -154,7 +154,9 @@ function ToolActivity({ message }: { message: UIMessage }) {
         const name = p.type.slice(5)
         const running = p.state !== "output-available" && p.state !== "output-error"
         const failed = p.state === "output-error" || (p.output as { ok?: boolean } | undefined)?.ok === false
-        const Icon = name === "act" || name === "snapshot" || name === "query" ? MousePointerClickIcon : SparklesIcon
+        const Icon = ["act", "snapshot", "query", "improvisedAct", "improvisedSnapshot"].includes(name)
+          ? MousePointerClickIcon
+          : SparklesIcon
         return (
           <span key={i} data-slot="badge" data-state={failed ? "error" : undefined}>
             {running ? <LoaderCircleIcon aria-hidden="true" className="spin" /> : <Icon aria-hidden="true" />}
@@ -181,6 +183,10 @@ function describe(name: string, input?: Record<string, unknown>) {
       const steps = (input?.steps as unknown[] | undefined)?.length ?? 0
       return `Used ${steps || ""} control${steps === 1 ? "" : "s"} via UI SDK`
     }
+    case "improvisedSnapshot":
+      return "Checked the improvised panel"
+    case "improvisedAct":
+      return "Used the improvised panel"
     case "snapshot":
       return "Read the screen"
     case "query":

@@ -9,6 +9,7 @@ reasoning behind changes, see [`docs/experiments`](docs/experiments/README.md).
 
 ### Added
 
+- Improvise (experiment 004): the agent can invent components from UI SDK behaviours. They run in a sandboxed iframe with no network or storage, and the agent operates them through `improvisedSnapshot` / `improvisedAct`.
 - Composition engine: layout schema, validator, four templates, registry, presets, history and Back.
 - Ten household modules: calendar, weather, shopping, meals, tasks, checklist, itinerary, note, photos, clock (sample data).
 - General-purpose `blocks` module: about 30 UI SDK components plus chart, maths and steps.

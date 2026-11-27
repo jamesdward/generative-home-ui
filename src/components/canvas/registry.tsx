@@ -6,6 +6,7 @@ import type { ModuleProps } from "../modules/types"
 import { BlocksModule } from "../modules/BlocksModule"
 import { CalendarModule } from "../modules/CalendarModule"
 import { ChecklistModule } from "../modules/ChecklistModule"
+import { ImprovisedModule } from "../modules/ImprovisedModule"
 import { MealsModule } from "../modules/MealsModule"
 import { PhotosModule } from "../modules/PhotosModule"
 import { ShoppingModule } from "../modules/ShoppingModule"
@@ -25,6 +26,7 @@ export const registry: { [M in ModuleName]: ComponentType<ModuleProps<M>> } = {
   note: NoteModule,
   photos: PhotosModule,
   blocks: BlocksModule,
+  improvised: ImprovisedModule,
   clock: ClockModule,
 }
 

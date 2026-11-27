@@ -981,3 +981,29 @@ li:last-child > .check-row {
     min-width: 9rem;
   }
 }
+
+/* ───────── Improvised (agent-invented, sandboxed) ───────── */
+
+.improvised {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 16rem;
+}
+
+.improvised__frame {
+  flex: 1;
+  width: 100%;
+  min-height: 14rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-surface);
+  background: var(--surface-1);
+}
+
+.improvised__error {
+  margin: 0;
+  color: var(--danger);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}

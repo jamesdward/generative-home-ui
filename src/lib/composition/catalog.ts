@@ -93,6 +93,15 @@ export const catalog: ModuleContract[] = [
     ],
   },
   {
+    module: "improvised",
+    shows:
+      "LAST RESORT: a component you invent, when no module or block can do the job (e.g. a chore spinner, a pocket-money jar, a turn-taking wheel). Runs sandboxed: no network, no storage, no household data — put any data it needs directly in the code. Visibly marked as improvised.",
+    bestIn: "primary or secondary; keep it small and single-purpose",
+    controls: [
+      "Whatever you build. Give every control an aria-label and list agent actions in the primitive's agent key. Then call improvisedSnapshot to check it loaded, and improvisedAct to operate it.",
+    ],
+  },
+  {
     module: "clock",
     shows: "Large time and date with an optional greeting line.",
     bestIn: "secondary or the first panel of a morning view",
