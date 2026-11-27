@@ -1,0 +1,420 @@
+[
+  {
+    "prompt": "board",
+    "runtime": "react+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "color-contrast"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 22,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 126210,
+      "output": 2214,
+      "total": 128424
+    },
+    "code": {
+      "scriptChars": 3601,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const COLUMNS = { iris: \"Iris\", theo: \"Theo\", unassigned: \"Unassigned\" }\n  const KEYS = Object.keys(COLUMNS)\n  const [lists, setLists] = React.useState({ iris: [], theo: [], unassigned: [\"Feed the cat\", \"Tidy toys\", \"Water plants\", \"Set the table\"] })\n  const [grabbed, setGrabbed] = React.useState(null)\n  const [status, setStatus] = React.useState(\"\")\n  const refs = React.useRef({})\n  const byKeyboard = React.useRef(false)\n  const columnOf = (item) => KEYS.find((k) => lists[k].includes(item))\n  const moveTo = (item, list, index) =>\n    setLists((ls) => {\n      const next = Object.fromEntries(Object.entries(ls).map(([k, v]) => [k, v.filter((x) => x !== item)]))\n      const at = index === undefined ? next[list].length : index\n      next[list].splice(Math.max(0, Math.min(at, next[list].length)), 0, item)\n      return next\n    })\n  const norm = (l) => KEYS.find((k) => k === String(l).toLowerCase() || COLUMNS[k].toLowerCase() === String(l).toLowerCase()) || \"unassigned\"\n  useAgentActions(\"Chore board\", {\n    moveTo: (item, list) => { const k = norm(list); moveTo(String(item), k); setStatus(item + \" moved to \" + COLUMNS[k]) }\n  }, { lists })\n  React.useEffect(() => { if (byKeyboard.current && grabbed) refs.current[grabbed]?.focus() }, [lists, grabbed])\n  const onKeyDown = (e, item) => {\n    byKeyboard.current = true\n    if (e.key === \" \" || e.key === \"Enter\") {\n      e.preventDefault()\n      setGrabbed((g) => (g === item ? null : item))\n      setStatus(grabbed === item ? item + \" dropped in \" + COLUMNS[columnOf(item)] : item + \" picked up\")\n      return\n    }\n    if (grabbed !== item) return\n    const col = columnOf(item)\n    const i = KEYS.indexOf(col)\n    const pos = lists[col].indexOf(item)\n    if (e.key === \"ArrowLeft\" || e.key === \"ArrowRight\") {\n      e.preventDefault()\n      const to = KEYS[Math.max(0, Math.min(KEYS.length - 1, i + (e.key === \"ArrowLeft\" ? -1 : 1)))]\n      if (to !== col) { moveTo(item, to); setStatus(item + \" moved to \" + COLUMNS[to]) }\n    } else if (e.key === \"ArrowUp\" || e.key === \"ArrowDown\") {\n      e.preventDefault()\n      moveTo(item, col, pos + (e.key === \"ArrowUp\" ? -1 : 1))\n    } else if (e.key === \"Escape\") { setGrabbed(null); setStatus(item + \" drop cancelled\") }\n  }\n  return (\n    <div role=\"group\" aria-label=\"Chore board\" className=\"flex flex-col gap-3\">\n      <div className=\"grid grid-cols-3 gap-4\">\n        {KEYS.map((k) => (\n          <section key={k} aria-label={COLUMNS[k]} className=\"flex min-h-48 flex-col gap-3 rounded-md bg-muted p-3\"\n            onDragOver={(e) => e.preventDefault()}\n            onDrop={(e) => { e.preventDefault(); moveTo(e.dataTransfer.getData(\"text/plain\"), k) }}>\n            <h3 className=\"text-lg font-medium\">{COLUMNS[k]} <span className=\"text-sm text-muted-foreground\">({lists[k].length})</span></h3>\n            {lists[k].map((item) => (\n              <ui.Button key={item} ref={(el) => (refs.current[item] = el)} variant={grabbed === item ? \"default\" : \"outline\"}\n                aria-pressed={grabbed === item} aria-label={item + \", in \" + COLUMNS[k]}\n                className=\"h-14 justify-start text-base\"\n                draggable onDragStart={(e) => e.dataTransfer.setData(\"text/plain\", item)} onKeyDown={(e) => onKeyDown(e, item)}>\n                {item}\n              </ui.Button>\n            ))}\n          </section>\n        ))}\n      </div>\n      <p className=\"text-sm text-muted-foreground\">Drag a chore across, or press Space on it, use arrow keys to move, then Space to drop.</p>\n      <p aria-live=\"polite\" className=\"sr-only\">{status}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "board",
+    "runtime": "react+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 4,
+      "unreachable": 0,
+      "composites": 0,
+      "tabStops": 4,
+      "arrowWorking": 0,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 125838,
+      "output": 2150,
+      "total": 127988
+    },
+    "code": {
+      "scriptChars": 3462,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const COLUMNS = { iris: \"Iris\", theo: \"Theo\", unassigned: \"Unassigned\" }\n  const KEYS = Object.keys(COLUMNS)\n  const [lists, setLists] = React.useState({ iris: [], theo: [], unassigned: [\"Feed the cat\", \"Tidy toys\", \"Water plants\", \"Set the table\"] })\n  const [grabbed, setGrabbed] = React.useState(null)\n  const [status, setStatus] = React.useState(\"\")\n  const refs = React.useRef({})\n  const byKeyboard = React.useRef(false)\n  const columnOf = (item) => KEYS.find((k) => lists[k].includes(item))\n  const moveTo = (item, list, index = 0) =>\n    setLists((ls) => {\n      const next = Object.fromEntries(Object.entries(ls).map(([k, v]) => [k, v.filter((x) => x !== item)]))\n      if (!next[list]) return ls\n      next[list].splice(Math.max(0, Math.min(index, next[list].length)), 0, item)\n      return next\n    })\n  const agentMove = (item, list) => {\n    const key = KEYS.find((k) => k === String(list).toLowerCase() || COLUMNS[k].toLowerCase() === String(list).toLowerCase())\n    if (key) { moveTo(String(item), key, 9999); setStatus(item + \" moved to \" + COLUMNS[key]) }\n  }\n  useAgentActions(\"Chore board\", { moveTo: agentMove }, { lists })\n  React.useEffect(() => { if (byKeyboard.current && grabbed) refs.current[grabbed]?.focus() }, [lists, grabbed])\n  const onKeyDown = (e, item) => {\n    byKeyboard.current = true\n    if (e.key === \" \" || e.key === \"Enter\") {\n      e.preventDefault()\n      setGrabbed((g) => (g === item ? null : item))\n      setStatus(grabbed === item ? item + \" dropped in \" + COLUMNS[columnOf(item)] : item + \" picked up\")\n      return\n    }\n    if (grabbed !== item) return\n    const col = columnOf(item)\n    const i = KEYS.indexOf(col)\n    const pos = lists[col].indexOf(item)\n    if (e.key === \"ArrowLeft\" || e.key === \"ArrowRight\") {\n      e.preventDefault()\n      const to = KEYS[Math.max(0, Math.min(KEYS.length - 1, i + (e.key === \"ArrowLeft\" ? -1 : 1)))]\n      if (to !== col) { moveTo(item, to); setStatus(item + \" moved to \" + COLUMNS[to]) }\n    } else if (e.key === \"ArrowUp\" || e.key === \"ArrowDown\") {\n      e.preventDefault()\n      moveTo(item, col, pos + (e.key === \"ArrowUp\" ? -1 : 1))\n    } else if (e.key === \"Escape\") setGrabbed(null)\n  }\n  return (\n    <div className=\"flex flex-col gap-3\" role=\"group\" aria-label=\"Chore board\">\n      <p className=\"text-sm text-muted-foreground\">Drag a chore, or press Space to pick it up, use the arrow keys to move it, and Space to drop.</p>\n      <div className=\"grid grid-cols-3 gap-4\">\n        {KEYS.map((k) => (\n          <section key={k} aria-label={COLUMNS[k]} className=\"flex min-h-48 flex-col gap-2 rounded-md bg-muted p-3\"\n            onDragOver={(e) => e.preventDefault()}\n            onDrop={(e) => { e.preventDefault(); moveTo(e.dataTransfer.getData(\"text/plain\"), k, lists[k].length) }}>\n            <h3 className=\"text-lg font-medium\">{COLUMNS[k]}</h3>\n            {lists[k].map((item) => (\n              <ui.Button key={item} ref={(el) => (refs.current[item] = el)} variant=\"outline\" aria-pressed={grabbed === item}\n                className={cn(\"h-auto justify-start py-3 text-base\", grabbed === item && \"ring-2 ring-ring\")}\n                draggable onDragStart={(e) => e.dataTransfer.setData(\"text/plain\", item)} onKeyDown={(e) => onKeyDown(e, item)}>\n                {item}\n              </ui.Button>\n            ))}\n          </section>\n        ))}\n      </div>\n      <p aria-live=\"polite\" className=\"sr-only\">{status}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "react+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 5,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo",
+      "moveToTop"
+    ],
+    "seconds": 17,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 124244,
+      "output": 1906,
+      "total": 126150
+    },
+    "code": {
+      "scriptChars": 2972,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const [order, setOrder] = React.useState([\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"])\n  const [focus, setFocus] = React.useState(0)\n  const [grabbed, setGrabbed] = React.useState(null)\n  const [status, setStatus] = React.useState(\"\")\n  const refs = React.useRef({})\n  const byKeyboard = React.useRef(false)\n  const move = (item, index) =>\n    setOrder((o) => { const n = o.filter((x) => x !== item); n.splice(Math.max(0, Math.min(index, n.length)), 0, item); return n })\n  const moveTo = (item, index) => { move(String(item), Number(index)); setStatus(item + \" moved to position \" + (Number(index) + 1)) }\n  const moveToTop = (item) => moveTo(item, 0)\n  useAgentActions(\"Bedtime stories\", { moveTo, moveToTop }, { order })\n  React.useEffect(() => { if (byKeyboard.current) refs.current[order[focus]]?.focus() }, [focus, order])\n  const onKeyDown = (e, i) => {\n    byKeyboard.current = true\n    const item = order[i]\n    if (e.key === \" \" || e.key === \"Enter\") {\n      e.preventDefault()\n      setGrabbed((g) => (g === item ? null : item))\n      setStatus(grabbed === item ? item + \" dropped at position \" + (i + 1) : item + \" picked up\")\n      return\n    }\n    if (e.key === \"Escape\") { setGrabbed(null); return }\n    const d = e.key === \"ArrowDown\" ? 1 : e.key === \"ArrowUp\" ? -1 : 0\n    if (!d) return\n    e.preventDefault()\n    const j = Math.max(0, Math.min(order.length - 1, i + d))\n    if (grabbed === item) { move(item, j); setStatus(item + \" moved to position \" + (j + 1)) }\n    setFocus(j)\n  }\n  return (\n    <div role=\"group\" aria-label=\"Bedtime stories\" className=\"flex max-w-xl flex-col gap-4\">\n      <p className=\"text-muted-foreground\">Drag a story, or press Space to pick it up, use the arrow keys to move it, and Space to drop. Favourite at the top!</p>\n      <ol role=\"listbox\" aria-label=\"Stories in order of preference\" className=\"flex flex-col gap-3\">\n        {order.map((item, i) => (\n          <li key={item} ref={(el) => (refs.current[item] = el)} role=\"option\" aria-selected={grabbed === item}\n            tabIndex={i === focus ? 0 : -1} onFocus={() => setFocus(i)} onKeyDown={(e) => onKeyDown(e, i)}\n            draggable onDragStart={(e) => e.dataTransfer.setData(\"text/plain\", item)}\n            onDragOver={(e) => e.preventDefault()}\n            onDrop={(e) => { e.preventDefault(); const it = e.dataTransfer.getData(\"text/plain\"); if (it) { move(it, i); setStatus(it + \" moved to position \" + (i + 1)) } }}\n            className={cn(\"flex cursor-grab items-center gap-4 rounded-md border px-5 py-4 text-xl\", grabbed === item && \"bg-muted ring-2 ring-ring\")}>\n            <span className=\"w-8 text-2xl font-light text-muted-foreground\">{i + 1}</span>\n            <span className=\"flex-1\">{item}</span>\n            <span aria-hidden=\"true\" className=\"text-muted-foreground\">⋮⋮</span>\n          </li>\n        ))}\n      </ol>\n      <p aria-live=\"polite\" className=\"sr-only\">{status}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "reorder",
+    "runtime": "react+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 0,
+      "serious": 0,
+      "ids": []
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 5,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "moveTo"
+    ],
+    "seconds": 19,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 123974,
+      "output": 1826,
+      "total": 125800
+    },
+    "code": {
+      "scriptChars": 2888,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const [order, setOrder] = React.useState([\"The Gruffalo\", \"Zog\", \"Room on the Broom\", \"Stick Man\", \"Tiddler\"])\n  const [focus, setFocus] = React.useState(0)\n  const [grabbed, setGrabbed] = React.useState(null)\n  const [status, setStatus] = React.useState(\"\")\n  const refs = React.useRef({})\n  const byKeyboard = React.useRef(false)\n  const move = (item, index) =>\n    setOrder((o) => { const n = o.filter((x) => x !== item); n.splice(Math.max(0, Math.min(index, n.length)), 0, item); return n })\n  const moveTo = (item, index) => { move(String(item), Number(index)); setStatus(item + \" moved to position \" + (Number(index) + 1)) }\n  useAgentActions(\"Stories\", { moveTo }, { order })\n  React.useEffect(() => { if (byKeyboard.current) refs.current[order[focus]]?.focus() }, [focus, order])\n  const onKeyDown = (e, i) => {\n    byKeyboard.current = true\n    const item = order[i]\n    if (e.key === \" \" || e.key === \"Enter\") {\n      e.preventDefault()\n      setStatus(grabbed === item ? item + \" dropped at position \" + (i + 1) : item + \" picked up\")\n      setGrabbed((g) => (g === item ? null : item))\n      return\n    }\n    if (e.key === \"Escape\") { setGrabbed(null); return }\n    const d = e.key === \"ArrowDown\" ? 1 : e.key === \"ArrowUp\" ? -1 : 0\n    if (!d) return\n    e.preventDefault()\n    const j = Math.max(0, Math.min(order.length - 1, i + d))\n    if (grabbed === item) { move(item, j); setStatus(item + \" moved to position \" + (j + 1)) }\n    setFocus(j)\n  }\n  return (\n    <div className=\"flex max-w-xl flex-col gap-4\" role=\"group\" aria-label=\"Bedtime story ranking\">\n      <p className=\"text-muted-foreground\">Drag to reorder, or press Space on a story, use the arrow keys, then Space again to drop. Favourite at the top.</p>\n      <ol role=\"listbox\" aria-label=\"Stories\" className=\"flex flex-col gap-3\">\n        {order.map((item, i) => (\n          <li key={item} ref={(el) => (refs.current[item] = el)} role=\"option\" aria-selected={grabbed === item}\n            tabIndex={i === focus ? 0 : -1} onFocus={() => setFocus(i)} onKeyDown={(e) => onKeyDown(e, i)}\n            draggable onDragStart={(e) => e.dataTransfer.setData(\"text/plain\", item)}\n            onDragOver={(e) => e.preventDefault()}\n            onDrop={(e) => { e.preventDefault(); const it = e.dataTransfer.getData(\"text/plain\"); move(it, i); setStatus(it + \" moved to position \" + (i + 1)) }}\n            className={cn(\"flex cursor-grab items-center gap-4 rounded-md border bg-background px-4 py-4 text-xl\", grabbed === item && \"bg-muted ring-2 ring-ring\")}>\n            <span className=\"w-8 text-2xl font-light text-muted-foreground\">{i + 1}</span>\n            <span className=\"flex-1\">{item}</span>\n            <span aria-hidden=\"true\" className=\"text-muted-foreground\">⋮⋮</span>\n          </li>\n        ))}\n      </ol>\n      <p aria-live=\"polite\" className=\"sr-only\">{status}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "react+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "color-contrast"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 13,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "choose",
+      "setQuery"
+    ],
+    "seconds": 19,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 126361,
+      "output": 2311,
+      "total": 128672
+    },
+    "code": {
+      "scriptChars": 3632,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const OPTIONS = [\n    { name: \"Shakshuka & flatbreads\", mins: 30 },\n    { name: \"Fish pie\", mins: 60 },\n    { name: \"Coconut dal\", mins: 35 },\n    { name: \"Bean tacos\", mins: 25 },\n    { name: \"Sunday roast chicken\", mins: 100 },\n    { name: \"Pesto pasta & greens\", mins: 20 },\n    { name: \"Mushroom risotto\", mins: 45 },\n    { name: \"Homemade pizza night\", mins: 40 },\n    { name: \"Tofu stir-fry\", mins: 25 },\n    { name: \"Leek & potato soup\", mins: 40 },\n    { name: \"Traybake salmon\", mins: 30 },\n    { name: \"Veggie chilli\", mins: 50 }\n  ]\n  const [query, setQuery] = React.useState(\"\")\n  const [active, setActive] = React.useState(0)\n  const [value, setValue] = React.useState(null)\n  const shown = OPTIONS.filter((o) => o.name.toLowerCase().includes(query.toLowerCase()))\n  const idOf = (o) => \"saturday-recipe-\" + OPTIONS.findIndex((x) => x.name === o.name)\n  const choose = (name) => {\n    const found = OPTIONS.find((o) => o.name.toLowerCase() === String(name).toLowerCase())\n    if (found) setValue(found.name)\n  }\n  useAgentActions(\"Saturday dinner recipe\", {\n    choose,\n    setQuery: (q) => { setQuery(String(q)); setActive(0) }\n  }, { value, query })\n  const onKeyDown = (e) => {\n    if (!shown.length) return\n    if (e.key === \"ArrowDown\") { e.preventDefault(); setActive((a) => (a + 1) % shown.length) }\n    else if (e.key === \"ArrowUp\") { e.preventDefault(); setActive((a) => (a - 1 + shown.length) % shown.length) }\n    else if (e.key === \"Home\") { e.preventDefault(); setActive(0) }\n    else if (e.key === \"End\") { e.preventDefault(); setActive(shown.length - 1) }\n    else if (e.key === \"Enter\") { e.preventDefault(); const o = shown[Math.min(active, shown.length - 1)]; if (o) setValue(o.name) }\n    else if (e.key === \"Escape\") { setQuery(\"\"); setActive(0) }\n  }\n  const current = shown[Math.min(active, shown.length - 1)]\n  return (\n    <div role=\"group\" aria-label=\"Saturday dinner picker\" className=\"flex max-w-xl flex-col gap-4\">\n      <div>\n        <h2 className=\"text-2xl font-light tracking-tight\">Saturday dinner</h2>\n        <p className=\"text-sm text-muted-foreground\">Type to filter, arrows to move, Enter to choose.</p>\n      </div>\n      <ui.Input\n        role=\"combobox\"\n        aria-label=\"Saturday dinner recipe\"\n        aria-expanded=\"true\"\n        aria-controls=\"saturday-recipe-options\"\n        aria-autocomplete=\"list\"\n        aria-activedescendant={current ? idOf(current) : undefined}\n        value={query}\n        placeholder=\"Search the recipe book\"\n        onKeyDown={onKeyDown}\n        onChange={(e) => { setQuery(e.target.value); setActive(0) }}\n      />\n      <ul id=\"saturday-recipe-options\" role=\"listbox\" aria-label=\"Recipes\" className=\"flex flex-col gap-1\">\n        {shown.map((o, i) => (\n          <li\n            key={o.name}\n            id={idOf(o)}\n            role=\"option\"\n            aria-selected={value === o.name}\n            onMouseDown={(e) => e.preventDefault()}\n            onClick={() => { setValue(o.name); setActive(i) }}\n            className={cn(\"flex cursor-pointer items-center justify-between rounded-md border px-3 py-2\", i === active && \"bg-muted ring-1 ring-ring\", value === o.name && \"border-primary font-medium\")}\n          >\n            <span>{o.name}</span>\n            <span className=\"text-sm text-muted-foreground\">{o.mins} min</span>\n          </li>\n        ))}\n        {shown.length === 0 && <li role=\"presentation\" className=\"px-3 py-2 text-muted-foreground\">No recipes match.</li>}\n      </ul>\n      <p aria-live=\"polite\" className=\"text-lg\">{value ? \"Saturday dinner: \" + value : \"Nothing chosen yet\"}</p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "picker",
+    "runtime": "react+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "color-contrast"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 13,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "choose",
+      "setQuery"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 125689,
+      "output": 2225,
+      "total": 127914
+    },
+    "code": {
+      "scriptChars": 3258,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const OPTIONS = [\n    { name: \"Shakshuka & flatbreads\", mins: 30 },\n    { name: \"Fish pie\", mins: 60 },\n    { name: \"Coconut dal\", mins: 35 },\n    { name: \"Bean tacos\", mins: 25 },\n    { name: \"Sunday roast chicken\", mins: 100 },\n    { name: \"Pesto pasta & greens\", mins: 20 },\n    { name: \"Mushroom risotto\", mins: 45 },\n    { name: \"Homemade pizza night\", mins: 40 },\n    { name: \"Tofu stir-fry\", mins: 25 },\n    { name: \"Leek & potato soup\", mins: 40 },\n    { name: \"Traybake salmon\", mins: 30 },\n    { name: \"Veggie chilli\", mins: 50 }\n  ]\n  const [query, setQuery] = React.useState(\"\")\n  const [active, setActive] = React.useState(0)\n  const [value, setValue] = React.useState(null)\n  const shown = OPTIONS.filter((o) => o.name.toLowerCase().includes(query.toLowerCase()))\n  const idOf = (o) => \"sat-recipe-\" + OPTIONS.findIndex((x) => x.name === o.name)\n  const choose = (name) => { setValue(String(name)); setQuery(\"\") ; setActive(0) }\n  useAgentActions(\"Recipe\", { choose, setQuery: (q) => { setQuery(String(q)); setActive(0) } }, { value, query })\n  const onKeyDown = (e) => {\n    if (!shown.length) return\n    if (e.key === \"ArrowDown\") { e.preventDefault(); setActive((a) => (a + 1) % shown.length) }\n    else if (e.key === \"ArrowUp\") { e.preventDefault(); setActive((a) => (a - 1 + shown.length) % shown.length) }\n    else if (e.key === \"Home\") { e.preventDefault(); setActive(0) }\n    else if (e.key === \"End\") { e.preventDefault(); setActive(shown.length - 1) }\n    else if (e.key === \"Enter\" && shown[active]) { e.preventDefault(); choose(shown[active].name) }\n    else if (e.key === \"Escape\") { setQuery(\"\"); setActive(0) }\n  }\n  const current = shown[Math.min(active, shown.length - 1)]\n  return (\n    <div role=\"group\" aria-label=\"Saturday dinner picker\" className=\"flex max-w-xl flex-col gap-4\">\n      <div>\n        <p className=\"text-sm text-muted-foreground\">Saturday 28 November</p>\n        <p className=\"text-3xl font-light tracking-tight\" aria-live=\"polite\">\n          {value ? \"Dinner: \" + value : \"Pick a dinner\"}\n        </p>\n      </div>\n      <ui.Input role=\"combobox\" aria-label=\"Recipe\" aria-expanded=\"true\" aria-controls=\"sat-recipe-options\"\n        aria-autocomplete=\"list\"\n        aria-activedescendant={current ? idOf(current) : undefined}\n        value={query} placeholder=\"Type to filter, ↑↓ to move, Enter to choose\"\n        onKeyDown={onKeyDown}\n        onChange={(e) => { setQuery(e.target.value); setActive(0) }} />\n      <ul id=\"sat-recipe-options\" role=\"listbox\" aria-label=\"Recipes\" className=\"flex flex-col\">\n        {shown.map((o, i) => (\n          <li key={o.name} id={idOf(o)} role=\"option\" aria-selected={value === o.name}\n            onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o.name)}\n            className={cn(\"flex cursor-pointer items-center justify-between rounded-md px-3 py-2\", i === active && \"bg-muted\", value === o.name && \"font-medium\")}>\n            <span>{value === o.name ? \"✓ \" : \"\"}{o.name}</span>\n            <span className=\"text-sm text-muted-foreground\">{o.mins} min</span>\n          </li>\n        ))}\n        {!shown.length && <li role=\"presentation\" className=\"px-3 py-2 text-muted-foreground\">No matching recipes</li>}\n      </ul>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "react+cheatsheet",
+    "run": 1,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 1,
+      "serious": 1,
+      "ids": [
+        "label-content-name-mismatch"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "toggle",
+      "markEatingOut",
+      "clear"
+    ],
+    "seconds": 20,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 125863,
+      "output": 2262,
+      "total": 128125
+    },
+    "code": {
+      "scriptChars": 3211,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const DAYS = [\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"]\n  const MEALS = [\"Breakfast\",\"Lunch\",\"Dinner\"]\n  const [pos, setPos] = React.useState([0, 0])\n  const [marked, setMarked] = React.useState([])\n  const refs = React.useRef({})\n  const byKeyboard = React.useRef(false)\n  const idOf = (r, c) => DAYS[r] + \" \" + MEALS[c].toLowerCase()\n  const toggle = (id) => setMarked((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]))\n  const setOut = (id, on) => setMarked((m) => { const has = m.includes(id); return on && !has ? [...m, id] : !on && has ? m.filter((x) => x !== id) : m })\n  useAgentActions(\"Eating out planner\", {\n    toggle: (id) => toggle(String(id)),\n    markEatingOut: (id) => setOut(String(id), true),\n    clear: (id) => setOut(String(id), false)\n  }, { eatingOut: marked })\n  React.useEffect(() => { if (byKeyboard.current) refs.current[pos.join(\":\")]?.focus() }, [pos])\n  const onKeyDown = (e, r, c) => {\n    byKeyboard.current = true\n    if (e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); toggle(idOf(r, c)); return }\n    const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]\n    if (!m) return\n    e.preventDefault()\n    setPos([Math.max(0, Math.min(DAYS.length - 1, r + m[0])), Math.max(0, Math.min(MEALS.length - 1, c + m[1]))])\n  }\n  return (\n    <div className=\"flex flex-col gap-3\">\n      <div role=\"grid\" aria-label=\"Eating out planner\" className=\"grid gap-2\">\n        <div role=\"row\" className=\"grid grid-cols-[7rem_repeat(3,1fr)] gap-2\">\n          <div role=\"presentation\" />\n          {MEALS.map((m) => (\n            <div role=\"columnheader\" key={m} className=\"text-sm font-medium text-muted-foreground px-1\">{m}</div>\n          ))}\n        </div>\n        {DAYS.map((d, r) => (\n          <div role=\"row\" key={d} className=\"grid grid-cols-[7rem_repeat(3,1fr)] gap-2 items-stretch\">\n            <div role=\"rowheader\" className=\"flex items-center font-medium px-1\">{d}</div>\n            {MEALS.map((m, c) => {\n              const id = idOf(r, c)\n              const on = marked.includes(id)\n              return (\n                <div role=\"gridcell\" key={id} ref={(el) => (refs.current[r + \":\" + c] = el)}\n                  aria-selected={on} aria-label={id + (on ? \", eating out\" : \"\")}\n                  tabIndex={pos[0] === r && pos[1] === c ? 0 : -1}\n                  onFocus={() => setPos([r, c])}\n                  onKeyDown={(e) => onKeyDown(e, r, c)}\n                  onClick={() => { setPos([r, c]); toggle(id) }}\n                  className={cn(\"rounded-md border px-3 py-2 cursor-pointer text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring\", on ? \"bg-primary text-primary-foreground\" : \"bg-background text-muted-foreground\")}>\n                  {on ? \"Eating out\" : \"At home\"}\n                </div>\n              )\n            })}\n          </div>\n        ))}\n      </div>\n      <p aria-live=\"polite\" className=\"text-sm text-muted-foreground\">\n        {marked.length ? marked.length + \" meal\" + (marked.length > 1 ? \"s\" : \"\") + \" out: \" + marked.join(\", \") : \"Arrow keys to move, Enter or Space to mark eating out.\"}\n      </p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  },
+  {
+    "prompt": "grid",
+    "runtime": "react+cheatsheet",
+    "run": 2,
+    "improvised": true,
+    "built": true,
+    "firstTry": true,
+    "attempts": 1,
+    "selfCorrected": false,
+    "operated": true,
+    "a11y": {
+      "total": 2,
+      "serious": 1,
+      "ids": [
+        "empty-table-header",
+        "label-content-name-mismatch"
+      ]
+    },
+    "toolCalls": [
+      "composeLayout",
+      "improvisedSnapshot",
+      "improvisedAct"
+    ],
+    "usedModulesToo": false,
+    "keyboard": {
+      "interactive": 21,
+      "unreachable": 0,
+      "composites": 1,
+      "tabStops": 1,
+      "arrowWorking": 1,
+      "keysChangeContent": "Space → ArrowDown → Space"
+    },
+    "docsReads": [],
+    "exposedActions": [
+      "toggle",
+      "markEatingOut",
+      "clear"
+    ],
+    "seconds": 19,
+    "modelCalls": 4,
+    "tokens": {
+      "input": 125030,
+      "output": 2126,
+      "total": 127156
+    },
+    "code": {
+      "scriptChars": 2940,
+      "htmlChars": 0
+    },
+    "errors": [],
+    "source": {
+      "script": "function App() {\n  const DAYS = [\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"]\n  const MEALS = [\"breakfast\",\"lunch\",\"dinner\"]\n  const [pos, setPos] = React.useState([0, 0])\n  const [marked, setMarked] = React.useState([])\n  const refs = React.useRef({})\n  const byKeyboard = React.useRef(false)\n  const labelOf = (r, c) => DAYS[r] + \" \" + MEALS[c]\n  const toggle = (label) => setMarked((m) => (m.includes(label) ? m.filter((x) => x !== label) : [...m, label]))\n  useAgentActions(\"Week planner\", {\n    toggle: (label) => toggle(String(label)),\n    markEatingOut: (label) => setMarked((m) => (m.includes(String(label)) ? m : [...m, String(label)])),\n    clear: () => setMarked([])\n  }, { eatingOut: marked })\n  React.useEffect(() => { if (byKeyboard.current) refs.current[pos.join(\":\")]?.focus() }, [pos])\n  const onKeyDown = (e, r, c) => {\n    byKeyboard.current = true\n    if (e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); toggle(labelOf(r, c)); return }\n    const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]\n    if (!m) return\n    e.preventDefault()\n    setPos([Math.max(0, Math.min(DAYS.length - 1, r + m[0])), Math.max(0, Math.min(MEALS.length - 1, c + m[1]))])\n  }\n  return (\n    <div className=\"flex flex-col gap-4\">\n      <div role=\"grid\" aria-label=\"Week planner\" className=\"grid gap-2\">\n        <div role=\"row\" className=\"grid grid-cols-[7rem_repeat(3,1fr)] gap-2\">\n          <div role=\"columnheader\" />\n          {MEALS.map((m) => (\n            <div role=\"columnheader\" key={m} className=\"text-sm capitalize text-muted-foreground\">{m}</div>\n          ))}\n        </div>\n        {DAYS.map((d, r) => (\n          <div role=\"row\" key={d} className=\"grid grid-cols-[7rem_repeat(3,1fr)] items-center gap-2\">\n            <div role=\"rowheader\" className=\"font-medium\">{d}</div>\n            {MEALS.map((m, c) => {\n              const label = labelOf(r, c)\n              const on = marked.includes(label)\n              return (\n                <div role=\"gridcell\" key={label} ref={(el) => (refs.current[r + \":\" + c] = el)}\n                  aria-label={label + (on ? \", eating out\" : \"\")} aria-selected={on}\n                  tabIndex={pos[0] === r && pos[1] === c ? 0 : -1}\n                  onKeyDown={(e) => onKeyDown(e, r, c)}\n                  onClick={() => { setPos([r, c]); toggle(label) }}\n                  className={cn(\"cursor-pointer rounded-md border px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-ring\", on ? \"bg-primary text-primary-foreground\" : \"bg-background\")}>\n                  {on ? \"Eating out\" : \"At home\"}\n                </div>\n              )\n            })}\n          </div>\n        ))}\n      </div>\n      <p aria-live=\"polite\" className=\"text-sm text-muted-foreground\">\n        {marked.length ? \"Eating out: \" + marked.join(\", \") : \"Arrow keys to move, Enter or Space to mark eating out.\"}\n      </p>\n    </div>\n  )\n}",
+      "html": ""
+    }
+  }
+]

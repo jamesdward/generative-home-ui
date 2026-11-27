@@ -1,0 +1,22 @@
+[
+  {
+    "id": "tree",
+    "prompt": "Make a collapsible tree of the rooms in the house and the chores in each (Kitchen: wipe surfaces, empty dishwasher; Bathroom: clean sink, towels; Bedrooms: make beds, tidy toys). Navigable by keyboard: Up/Down to move, Right to expand, Left to collapse. Then expand Kitchen.",
+    "operation": "expand Kitchen"
+  },
+  {
+    "id": "multiselect",
+    "prompt": "Make a list of Saturday activity ideas (Swimming, Park, Library, Baking, Cinema, Bike ride) where several can be chosen, fully usable by keyboard (arrows to move, Space to toggle). Then choose Swimming and Park.",
+    "operation": "choose Swimming and Park"
+  },
+  {
+    "id": "menu",
+    "prompt": "Make an 'Assign to…' menu button for the job 'Empty the bins' that opens a menu of Sam, Alex, Iris and Theo. Arrow keys move through the menu, Enter chooses, Escape closes. Then assign it to Iris.",
+    "operation": "assign to Iris"
+  },
+  {
+    "id": "range",
+    "prompt": "Make a screen-time window picker for after school: a range slider with a start and an end handle between 3pm and 7pm in 15-minute steps, usable with arrow keys. Then set it to 4pm to 5pm.",
+    "operation": "set 4pm to 5pm"
+  }
+]

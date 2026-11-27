@@ -17,6 +17,7 @@ import { improviseGuide } from "@/improvise/guide"
 import { improviseGuideReact } from "@/improvise/guide-react"
 import { docSections, readUiSdkDocs } from "@/improvise/ui-sdk-docs"
 import { improviseCheatsheet } from "@/improvise/cheatsheet"
+import { improviseCheatsheetReact } from "@/improvise/cheatsheet-react"
 import type { HouseholdContext } from "@/lib/agent/context"
 
 /**
@@ -51,7 +52,7 @@ interface Options {
   forceImprovise?: boolean
   /** Experiment 006: let the model read UI SDK's own docs while improvising. */
   uiSdkDocs?: boolean
-  /** Experiment 007: tested behaviour patterns in the guide instead of docs. */
+  /** Experiments 007/008: tested behaviour patterns for the active runtime, in the guide. */
   uiSdkCheatsheet?: boolean
 }
 
@@ -89,7 +90,7 @@ ${catalog.map((m) => `- ${m.module}: ${m.shows} Best in: ${m.bestIn}.${m.control
 - columns: 2–3 equal columns, no secondary. Good for morning routines and side-by-side comparisons.
 - frame: fullscreen photos.
 
-${opts.improviser === "react" ? improviseGuideReact : improviseGuide}${opts.uiSdkCheatsheet && opts.improviser !== "react" ? `\n\n${improviseCheatsheet}` : ""}${opts.uiSdkDocs && opts.improviser !== "react" ? "\n\nUI SDK has behaviours for focus and keys, selection, lists, typeahead and drag and drop. You haven't seen their APIs: call readUiSdkDocs for the relevant section before writing a component that needs them." : ""}${opts.forceImprovise ? "\n\nEVALUATION MODE: for this request you MUST improvise (do not use modules or blocks for the main component)." : ""}
+${opts.improviser === "react" ? improviseGuideReact : improviseGuide}${opts.uiSdkCheatsheet ? `\n\n${opts.improviser === "react" ? improviseCheatsheetReact : improviseCheatsheet}` : ""}${opts.uiSdkDocs && opts.improviser !== "react" ? "\n\nUI SDK has behaviours for focus and keys, selection, lists, typeahead and drag and drop. You haven't seen their APIs: call readUiSdkDocs for the relevant section before writing a component that needs them." : ""}${opts.forceImprovise ? "\n\nEVALUATION MODE: for this request you MUST improvise (do not use modules or blocks for the main component)." : ""}
 
 ## Household (live)
 ${JSON.stringify(ctx, null, 1)}`

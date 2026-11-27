@@ -119,12 +119,18 @@ export async function probeKeyboard(page) {
   const text = () =>
     frame.evaluate(() => {
       const root = document.getElementById("root")
-      const state = [...root.querySelectorAll("[aria-checked],[aria-pressed],[aria-selected],[aria-label],[value]")]
-        .map((el) =>
-          ["aria-checked", "aria-pressed", "aria-selected", "aria-label", "value"]
-            .map((a) => el.getAttribute(a))
-            .join("|"),
-        )
+      // Includes aria-expanded (a tree branch opening) and aria-valuenow (a slider moving).
+      const attrs = [
+        "aria-checked",
+        "aria-pressed",
+        "aria-selected",
+        "aria-expanded",
+        "aria-valuenow",
+        "aria-label",
+        "value",
+      ]
+      const state = [...root.querySelectorAll(attrs.map((a) => `[${a}]`).join(","))]
+        .map((el) => attrs.map((a) => el.getAttribute(a)).join("|"))
         .join(";")
       return root.innerText + "\n" + state
     })

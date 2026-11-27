@@ -2,19 +2,22 @@
 // (experiment 007): renders each in the UI SDK sandbox, checks it loads with
 // no errors, that keyboard interaction works (keyboard probe), and that its
 // agent action succeeds. No model calls.
-//   node evals/improvise/cheatsheet.check.mjs --url http://localhost:3000
+//   node evals/improvise/cheatsheet.check.mjs --url http://localhost:3000 [--runtime react]
 import puppeteer from "puppeteer-core"
-import { patterns } from "../../src/improvise/cheatsheet-patterns.mjs"
+import { patterns as uiSdkPatterns } from "../../src/improvise/cheatsheet-patterns.mjs"
+import { patterns as reactPatterns } from "../../src/improvise/cheatsheet-react-patterns.mjs"
 import { probeKeyboard } from "./keyboard.mjs"
 
 const url = process.argv.includes("--url") ? process.argv[process.argv.indexOf("--url") + 1] : "http://localhost:3000"
+const runtime = process.argv.includes("--runtime") ? process.argv[process.argv.indexOf("--runtime") + 1] : "ui-sdk"
+const patterns = runtime === "react" ? reactPatterns : uiSdkPatterns
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new" })
 let failed = 0
 for (const p of patterns) {
   const page = await browser.newPage()
   page.on("pageerror", (e) => console.log("  [pageerror]", e.message))
-  await page.goto(`${url}/?theme=day&improviser=ui-sdk`, { waitUntil: "networkidle0" })
+  await page.goto(`${url}/?theme=day&improviser=${runtime}`, { waitUntil: "networkidle0" })
   await new Promise((r) => setTimeout(r, 500))
   await page.evaluate(
     (p) =>
