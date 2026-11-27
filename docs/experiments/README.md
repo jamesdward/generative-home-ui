@@ -11,3 +11,6 @@ when the answer was "not worth it". The product vision is in
 | [002](002-ui-sdk-styling-and-blocks.md) | Can the agent use the whole UI SDK component set as general-purpose blocks, in UI SDK's own visual style? | Done | `main` (initial) |
 | [003](003-does-ui-sdk-earn-its-place.md) | Does UI SDK add value beyond a structured API? (vision §13) | Findings, no code | — |
 | [004](004-improvise.md) | Can the agent invent a new component at runtime from UI SDK behaviours, sandboxed, and then operate it? | Done (first pass) | `experiment/improvise` |
+| [005](005-react-vs-ui-sdk-improvise.md) | Improvising with React + shadcn vs UI SDK behaviours: which is more reliable, accessible, operable and cheaper? | In progress | `experiment/improvise-react` |
+
+Known bugs and ideas live in [`../BACKLOG.md`](../BACKLOG.md).

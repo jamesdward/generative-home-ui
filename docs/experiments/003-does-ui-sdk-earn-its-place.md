@@ -53,3 +53,22 @@ shadcn/ui.
 Keep UI SDK, because Home intends to explore agent-invented UI (experiment
 004). Also add plain app tools for predictable actions, so the core doesn't
 depend on the bridge. *(App tools: still to do.)*
+
+## Addendum (after experiment 004): does UI SDK enable the sandbox?
+
+No. The sandbox (iframe with an opaque origin, CSP, `postMessage` relay) is
+ours, and any library can run inside it. Claude artifacts and v0 already run
+model-written React and shadcn-style UI in similar sandboxes.
+
+What UI SDK changed is what runs *inside* it:
+
+| | UI SDK | shadcn (React + Radix + Tailwind) |
+| --- | --- | --- |
+| What the model writes | Plain JS + HTML, runs as-is | JSX + Tailwind classes; needs a transpiler, React, Radix and a Tailwind build in the sandbox |
+| Novel widgets (not in the library) | Composes tested behaviours (roles, focus, live regions) via `definePrimitive` | Hand-written state and accessibility |
+| The agent operating what it built | Standard bridge, immediately (`agent.actions`) | A home-made convention and relay |
+
+**Revised conclusion:** UI SDK makes invented components *buildless,
+accessible by construction and agent-operable through a standard interface*.
+It's a convenience and quality advantage, not an enabling one. Experiment 005
+measures it.
